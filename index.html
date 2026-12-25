@@ -10,725 +10,376 @@
 <link rel="manifest" href="manifest.json"/>
 <title>Japan Travel Log</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css"/>
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css"/>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
+<script src="https://unpkg.com/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<script src="https://unpkg.com/@maplibre/maplibre-gl-leaflet@0.0.22/leaflet-maplibre-gl.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Press+Start+2P&display=swap" rel="stylesheet">
 <style>
-*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+/* 16-bit role-playing game menus: blue windows, white notched frames, everything on a 3px pixel. */
+/* Long-vowel letters (from VT323, SIL Open Font License), which DotGothic16 lacks. */
+@font-face{font-family:'Long Vowels';src:url(data:font/woff2;base64,d09GMgABAAAAAA8MABEAAAAAJFwAAA6vAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGiQbgWYcghQGYACBSAh6CZoWEQgKnViZVws2AAE2AiQDZgQgBYMwByAMgRgb/CARRX2ITCNl4fz9/C/Vst8AyOE4rxVkPrYH1IhocI3DStSKgyZI7XIkcZwEyDaGlDdB5BDJBNE5/8CzJrrwKvdBtkFyBf/57/R/7TNnkImKaTolE1eagkmlCyaX8JOTJ3/B+Hv+vf1fXVkraWbCWCEXVXaLLlWZbvNle6IvebSAngCDadEbID7gij17RJNjqvPu9chtd217VnvV96KW0hW3yZMLRTJCgA5M7JSmzzcCCSLaGJFogQSdsU59uZ1lz5Atzm+OmtQlq9ffP6al1/P336QlctrMrCr634Fo9boNbbzx2huv0dKWFPMYIot2qE51qyEarOYr+orJT4wRZ14VWef1GIKu79Nz9OUbb9E+9WvRrZY9QJepvZb7AIAR6O780zqftRVfJP/e3vpH9jxZvtnbNmHdLBcaXoOHPT+mv6VOP3xKtb2nEqZb+vCYqTvce4rp6vHeMZM6PhwynfVf19atndZ2Q4smizRuQc7x+I23qff6W+PX6cY8ESUuJpRsdpA2Glq0GoTZNV9WzZCiex7tFTHQqS8rQ2NIkyyqG/rEHWVmjQ6TiCKsvUKO+EJ8oXuOVVhppYbLtcRzdJFu25+tzdIDsmE3bvlk+ORj9Bdi27G5ioicFbrNJL4Oj/giB3llE8KX9kaKFaGrQ7+o2SGuPh2HmPYooZv0OJ1QTi/QK/QWfSCEWBeBeFS8ZjtVpSdQYWISa6Il9sWr/1D1v+qv1Z+rP1a/rX5Z/aj6QfW96jvVN6yt+P9m8gQ8bLtEK7RGG7S19/ltWqQaLdMMrdMsbdJ8KoViIi0GfJ82aeTcpl2v+1jnxRf3sTLOSrXSrFPV/xOQYtBJmmTMw9/Q0sEQ9aOnUlx2sZuZF7k4SWH5+W8b1KDxWJ66ngfKQFr2piRImziEUGDzYghL8YTxlxGc5lPTXTGnk3GCepJ6sP3s8OnUk55bpIzRKPXQzVxGNEo9RFnGpZjT5eJ8gt0RzIbDOK/EzpO/PCe/yEWRM+ZGqXEZvB/n1uwquXobmCzLXIggyyRolL6QZSFsxQnD8fMJo6ZHKWoyRl3GrudlECaEo6QnPZ6UtdOYb8Ba5RqH+ScPyyRj2C2PUddccAERlOdrPpzmQWpGbn6YpTLzMkb3KIUIXLdM0y2FqCnM6GBKFkmkPm0G+UsGyTiHdfoixBjCoNYKMaN4mFvN6/FvHDrlznPRNRm/zPTY0zXUdGaedBK3PNoPMKvioOY0PJcIJEjD8Q0nhcxjwqkqJZfOVWAXXYLWg+3LvHf45sy3nYudUVpGdluULShnPqHp/JydpJ4rvazlhVhUpWUlmOS9EEsKwjBjQd/KtmIsyDjDYoMe0sV1Qywrxsp4fOb8G4fGhcyxpA0XhrEkYxliRQ2P09KZ9LIdLL4gPw6xqoYH6fBoR4nrXSbWh19TJS3rk5jlZQ2Rx1gO0nUtWH5cLjzTxTiILcmw/VFajty6cPy4KLjPjVqehMhflCsC+TLL33qcDAt6gEU9MDOfMIUJ3vOWROuyB6FBN6ZCiOvbYF1RSVZynGJZxpxgXsaYk7BMzAYi/+XqqqAliuPClGv1AJ8H7tksxIYqaT0IsalKsSRbzCLbzCZ3MIecYTVyJ6sTl82Qu1iD3M1mZ96vJOWxqJvhcSq5DfHsq+PYEC1O663kO5MGrZvJdx/S9yjCYuAbvZfeQxmWwgNAnAVASADEDgDCB0A0ARD3ASB2AZinFHeOURLGGKwa1hLCpIHIWSlUmv5h2gphgLAV4pxiHnAE58o8km+G4YXoeq7PhzW32MK5VlkTm0l6PnOu0QVSAnjzLiq+Ymv1JUWISHo4OUTQM+wrpa2PvRii3g0ZlRfFpmMPyGXFHR4M9s8E0nkU4opqb3dCXJXLA0KPoxDXVGnRls9tHpz0zwXLv1kUAzmQOaen7pvqq5Dx9KoQmxutEJECbWFltszx4fgyvwlmdfBC0ZbMnSIKcZ1fxu1qKcORsZLDMGeM5+wepD+32Gb351bTvjOLz6LLGpoLqXgfZd/A0acimjOZ8ZGRn6XNRMLW+WSUwtK5C1ubs5iv+q3mkhlOU/bzyJVo6D4sHw1t4KCGc5RYKuFoE4Ab1/wcNY0OnKY30h9AW9/w86TLzMIsxAMUjMHMqDU3kZ0oxIO7y9AQTesDeoTI6c7YgSMmuVvTcdrmjvRcy80dyDZZ438vdR81/+YHuxG4wGPajBLKtG74kBUZHSY07/++7lqhXXpDSW4T+C/3saLTkXuYpdzJ2mVbbAQhHhZMfuiOorvdQivf4T2FKOht61jhelAwd1LrEItIbg04uo12JrW7kJZWPOCY3FByh9sy0rhxT5UNx4+l6uoI/k8MUhY8gPPTtR0ZuV5yVHiZfSSZSVFAwQ59VdL1wJOV6UXaYTpQm6/u0imdxg/LehuXWyEe2ZfXTVWS2FjHlVaIWwrXWiGGlO2cSG5zv5A5SaX76vh9XAyDEI+qKVEvmC19TE1JrMjjUmyJETjwQEwTdggMjwDAYwCqT9TPUUJ7RZcn1M/5mjypxLZIYQAzFSbYU5zh0+DAZ8CBz5qjmj0HV/g8AGgAwFxM++wUgGMAcAKAfMEmGidehGv5EgDyZQDkKwDIVwGQrwEgH1oGwKrlrhhqgydXNEqijRfJlbQJV404v6fGgtWuGInVmjtAYm2KyLoq1GmU6xscasMdQG0EyJJNNnHVZgZQWwAgW6tQr0tua3Co7XcAtQMAutPkql0MoHYDQPZUoUGX3NvgUPvuAGo/APSAyVUHGUAdAmCjw64nTJx9Un2KFmdUiUSF/IFNH8Ho/uE6b2oK9o9RmTqn5UsSAWFeSQ62xRUyo4wfFyD7GW4y3xdkpQXY945BI1pjY4tnRZtfVd3uQKbbpao/6+exS1ev0O7kGtWGd6uxeeV+BgU/mBl+dpC0Jp7tax4XuTUH1trcIc30/KtIcxGhFp4687s/rut0B68V4Txr8pOeClcNSd4t6nfzfn2G8zmwbr5ZuYmfffGhtwnVpSZUv9Kswe/2RZmpCaBEf9KPnr4r+sv4RKtuHTnzz5IhwxYmXFEjUXJFp8nPPQwXgguaz+PzKPqY9bbRs7j6O99il87xNenJvgFfst5U462GdyuTudIa49e4SQG1Z53JzEbl+kMSretXhp9Wbv6ZcwOZvw4aWOu/ZNKruSHF2Z/LNw4a2ILvwDeQqe/kqc+pUZZ6B5hN9gUOC+qNA06mcx0gQwdwwOETCjq8v1GTZhnmXuwxZen7w9DFzjeruIgcGH7a2nDKs9qVpaHTxTHSm1rp4mf+LzumnxyOVc8r7l2KFX50rR8cc9couUbHfqPjSOOOZL1pz6I9xs3vB1M5fNPNpgfi1OQxv67YQEdrk+wp+pZG4xgmfgcbLgqbK1w3uPPyHF9YU7iQTMWBP3zGHq9pb5dZPTe9/JlFwSwv8a+/uuFX/K1lpNAp3ELu38/uRkGpoFJQlZa/UQEUKVvi7kS8re9vHK/UWGOTOJyk0Yq/jL8paBn7ACGA2pbWPh+09hkqLviJvv6GPT1RJQ6BekIFzE7dwWjcwITRqJAkW2XJusNGFpFbLatU4naR27fBDhLstABWqzwTspwUNJEo6kEzCQJmMQIcCKUZTQpJslWWrK2vnGjhO4qvZtJIXbhg3tyZMybGBwe6OltbNE3TdF3Xk+LkDGeMUfRWtMxpdJfnMi44OIPIegrxDjOJp5KYQODd4BKJ4GIEgsBmgrGk4N/za84EkYNC5Ys3oKGm2ud1lmq6LDucMdL37itrKvzuVEeCTSFGPZwYE2ZCEJKCksiIMBODM1pPsaQ4Py8rU9Me1zpnRnd7c362oECcGaP5PusspEqiWV1lJyvIZl2lkCQQ2SSKwGymYD1OgDiTiOeBzcZmgTEHC6UZDR3nSaq4o7hSsNKOIr9JI3XliiWLI+GJ8eGhvt6Gek3T0qlsnExjni3Lw3NmTIwEO1ub6gKe0sJcu1kWtKRYjREELsDZIRIFM8H5GP6SxYsG+qsqMzNSdC1RkrXyLfXUktxIjHVDVWRFlXdABpNkFoEkzlAYchdFMVWaTEFP8g1bWyor/D7t4VNItMgZTqOBSKRulUROEEQsUEiCQJIQgcnk9jI9CKIAb+xgodqaivKu7ZLML97qd6clc4FTTwlx6pYphNwNIgJVFRIdI10cLPQOKisK8rOzEhNsVphg0hQ5yWm4i/LirTwdSNYM6kZKnKMHOeUtuJxaupYoyroz5q1qp8fZWSFNLhBrRCR8fiFvXW90hOu6uX5jk0ZmIBDoD/QHezram436uqpKr4eSdvHx77Zzoj/oK8jRNYUL1FMex3g1gXXLxBnjo1LSCwVSP2mys0Qq8h8Z7uxoaW6oLy3JSNe0eJOc7IxJ4TYj/cRYABplY7GM0AuMHRXmxSS0yfCpqFk0ihtHS2QnzgwJbROq8Vi0Zqpqtr3+f0UQ/vgBM/fjO1c8tMz5Se7R724vm4qj+3nclKDNpkUVJuKKcJ9vL5v6g+6f7OLnULNO5adC9pzl7uSjsJBXtA4wZbn9osnXm4ovIeE1KGDowXQcBfCj1TEF6ChYsC7hpqrnLrw1hKDi1SEMNjw+RIAPe4ZwpGIRFVN9VEqVCxveDrAI67AOq1ALL7xYi/lYg8VYhXXo6sHa3MvgwUqswUJ40T/1/G7HMIIyBFAGN4YQwUKsxzLMxRqMIYI1HXKtxApkIwAPfI+um8KyXeIfah1GEcQ4+lCn39eYpbJuK1ZiFTbbLhf6BKYn9MEPP1zIrlmESOmxQgzcrrsSSxDBfNV1m7Ee67DI11xrkY1irEIE6zzKerDI4LbLYGAlFmPpvMaD+VV2OUomb6deLpjah8A0tM9Dy8Fn8cbQRIzoxGSU/qiMWxWD3PJEdTZD6Xr9p0rUeJUpVf8KKUPa3NTygrqL7wJDC6UxmFtewKt49fbxBbTF8unQ4ETUODQxI2FWGPe8sgvEjUPzRyb473BycnLyKbeSpDBL6bM0tT/Kj8cY2p4QwxLa2gAA) format('woff2');size-adjust:125%;ascent-override:70%;descent-override:15%;unicode-range:U+100-101,U+112-113,U+12a-12b,U+14c-14d,U+16a-16b}
+*{box-sizing:border-box;margin:0;padding:0;border-radius:0;-webkit-tap-highlight-color:transparent}
 :root{
-  --blue:#1a3fd4;--blue-dark:#1230b0;--blue-light:#2850e8;
-  --white:#fff;--off:#f0ede6;--green:#4ade80;--yellow:#fcd34d;
-  --border:rgba(255,255,255,0.18);--text-dim:rgba(255,255,255,0.55);
+  --blue:#1a3fd4;--blue-dark:#1230b0;--blue-deep:#0f2894;--ink:#081350;
+  --white:#fff;--green:#4ade80;--mint:#a7f3c4;--yellow:#fcd34d;--text-dim:#d3dcfb;--line:#4767ec;
+  /* A frame with one pixel missing at each corner; the second set adds a dark outer edge. */
+  --frame:0 -3px var(--fc,#fff),0 3px var(--fc,#fff),-3px 0 var(--fc,#fff),3px 0 var(--fc,#fff);
+  --window:0 -3px #fff,0 3px #fff,-3px 0 #fff,3px 0 #fff,
+    -3px -3px var(--ink),3px -3px var(--ink),-3px 3px var(--ink),3px 3px var(--ink),
+    0 -6px var(--ink),0 6px var(--ink),-6px 0 var(--ink),6px 0 var(--ink),0 9px var(--ink);
   --safe-top:env(safe-area-inset-top,0px);
   --safe-bot:env(safe-area-inset-bottom,0px);
 }
-html,body{height:100%;width:100%;overflow:hidden;font-family:'Inter',sans-serif;background:var(--blue-dark)}
+html,body{height:100%;width:100%;overflow:hidden;background:var(--blue-deep);color:var(--white)}
+body,.leaflet-container{font:16px/1.35 'Long Vowels','DotGothic16',monospace;-webkit-font-smoothing:none}
+h1,h2,.grp-name,.cluster b,#tab-add,.add-btn{font-family:'Press Start 2P','Long Vowels','DotGothic16',monospace;font-weight:400;font-size:16px}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+[hidden]{display:none!important}
+::selection{background:var(--yellow);color:var(--ink)}
+:focus-visible{outline:3px solid var(--yellow);outline-offset:3px}
+.scroll{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#fff var(--ink)}
+.px{width:24px;height:24px;fill:currentColor;shape-rendering:crispEdges;flex-shrink:0;display:block}
+.px.s{width:12px;height:12px}
 
-/* ── LAYOUT ─────────────────────────────────────────── */
-#app{display:flex;flex-direction:column;height:100%;height:100dvh;padding-top:var(--safe-top)}
+#app{position:relative;height:100%;height:100dvh}
+#body,#map-wrap,#map{position:absolute;inset:0}
+#map-wrap{isolation:isolate}
 
-/* Header */
-#header{
-  background:var(--blue);border-bottom:2px solid var(--border);
-  padding:12px 16px 10px;flex-shrink:0;
-  display:flex;align-items:center;gap:12px
-}
+/* Title window */
+#header{position:absolute;z-index:700;top:22px;left:22px;display:flex;align-items:center;gap:24px;padding:14px 16px 14px 18px;background:var(--blue-dark);box-shadow:var(--window)}
 #header-text{flex:1;min-width:0}
-#header h1{font-size:20px;font-weight:900;color:var(--white);letter-spacing:-0.5px;line-height:1}
-#header p{font-size:11px;color:var(--text-dim);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#stats-row{display:flex;gap:8px;flex-shrink:0}
-.hstat{text-align:center;background:rgba(255,255,255,0.1);border-radius:8px;padding:4px 10px}
-.hstat-n{font-size:18px;font-weight:900;color:var(--white);line-height:1}
-.hstat-l{font-size:8px;color:var(--text-dim);text-transform:uppercase;letter-spacing:.06em}
+#header h1{line-height:1.35}
+#subtitle{color:var(--text-dim);margin-top:4px}
+#sync{display:flex;align-items:center;gap:9px;flex-shrink:0;min-height:44px;padding:0 12px;background:var(--ink);border:none;white-space:nowrap}
+#sync:hover{background:var(--blue)}
+#sync-dot{width:9px;height:9px;background:var(--text-dim)}
+#sync.busy #sync-dot{background:var(--yellow);animation:blink .6s steps(1) infinite}
+#sync.ok #sync-dot{background:var(--green)}
+#sync.error{background:var(--yellow);color:var(--ink)}
+#sync.error #sync-dot{background:#b91c1c}
+@keyframes blink{50%{opacity:.15}}
 
-/* Body: map + panel */
-#body{flex:1;display:flex;min-height:0;position:relative}
+/* Places found only on this device */
+#rescue{position:absolute;z-index:690;top:124px;left:22px;width:392px;background:var(--yellow);color:var(--ink);padding:16px 18px 20px;display:flex;flex-wrap:wrap;gap:14px;box-shadow:var(--window)}
+#rescue p{flex:1 1 100%}
+#rescue button{min-height:44px;padding:0 18px;border:3px solid var(--ink);background:none}
+#rescue #rescue-keep{background:var(--ink);color:var(--white)}
+#rescue :focus-visible{outline-color:var(--ink)}
 
 /* Map */
-#map-wrap{flex:1;position:relative;z-index:1;border-right:2px solid var(--border)}
-#map{width:100%;height:100%}
-.leaflet-control-zoom a{background:var(--blue)!important;color:var(--white)!important;border-color:var(--border)!important;font-weight:900}
-.leaflet-control-zoom a:hover{background:var(--blue-dark)!important}
-.leaflet-bar{border:none!important;box-shadow:0 2px 12px rgba(0,0,0,0.4)!important}
-.leaflet-control-attribution{background:rgba(0,0,0,0.45)!important;color:rgba(255,255,255,0.4)!important;font-size:8px!important}
-.leaflet-control-attribution a{color:rgba(255,255,255,0.6)!important}
-.leaflet-popup-content-wrapper{background:var(--blue);border:1.5px solid var(--border);border-radius:10px;color:var(--white);font-family:'Inter',sans-serif;box-shadow:0 8px 30px rgba(0,0,0,0.5)}
-.leaflet-popup-tip{background:var(--blue)}
-.leaflet-popup-content{margin:12px 16px;font-size:12px}
-.leaflet-popup-close-button{color:rgba(255,255,255,0.6)!important;font-size:18px!important;top:5px!important;right:8px!important}
+#map{background:var(--blue-deep)}
+.maplibregl-canvas{image-rendering:pixelated}
+.leaflet-container .leaflet-control-attribution{background:var(--ink);color:var(--text-dim);font:12px/1.3 'Long Vowels','DotGothic16',monospace;padding:3px 8px}
+.leaflet-container .leaflet-control-attribution a{color:var(--white)}
+.leaflet-names-pane{pointer-events:none}
+.leaflet-names-pane.off{visibility:hidden}
+.place-name{position:absolute;transform:translate(-50%,-50%);white-space:pre;text-align:center;line-height:17px;color:#fff;text-shadow:2px 0 var(--ink),-2px 0 var(--ink),0 2px var(--ink),0 -2px var(--ink),2px 2px var(--ink),-2px 2px var(--ink),2px -2px var(--ink),-2px -2px var(--ink)}
+.place-name.minor{color:var(--text-dim)}
+.leaflet-popup-content-wrapper{background:var(--blue-dark);color:var(--white);box-shadow:var(--window);border-radius:0}
+.leaflet-popup-tip-container{margin-top:3px}
+.leaflet-popup-tip{background:#fff;box-shadow:none;width:12px;height:12px;margin:-9px auto 0}
+.leaflet-popup-content{margin:16px 18px 18px;font:16px/1.35 'Long Vowels','DotGothic16',monospace;min-width:214px}
+.leaflet-container a.leaflet-popup-close-button{color:var(--white);font:24px/44px 'Long Vowels','DotGothic16',monospace;width:44px;height:44px}
+.pop-name{color:var(--yellow);padding-right:28px;overflow-wrap:anywhere}
+.pop-sub{color:var(--text-dim);margin-top:2px}
+.pop-acts{display:flex;gap:15px;margin:14px 3px 0}
+.pop-acts .st-btn{margin:0}
+.pop-acts .st-btn.visited{box-shadow:var(--frame);--fc:var(--mint)}
+.pin{display:block;overflow:visible;shape-rendering:crispEdges;filter:drop-shadow(0 3px 0 rgba(8,19,80,.75))}
+.pin.on{animation:bob .8s steps(1) infinite}
+@keyframes bob{50%{transform:translateY(-4px)}}
 
-/* Side panel — desktop */
-#panel{
-  width:300px;background:var(--blue);
-  display:flex;flex-direction:column;overflow:hidden;z-index:2;flex-shrink:0
-}
+.map-btn{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 14px 0 11px;background:var(--blue-dark);border:none;box-shadow:var(--window)}
+.map-btn:hover{background:var(--blue)}
+.map-btn[aria-pressed=true]{background:var(--white);color:var(--ink)}
+.map-btn:active,.st-btn:active,.add-btn:active,.cat-btn:active,.del-btn:active,#tab-add:active{transform:translateY(3px)}
+#map-ctrl{position:absolute;bottom:26px;left:22px;z-index:500;display:flex;gap:18px}
+#map-ctrl .zoom{width:44px;padding:0;justify-content:center}
+#map-filter{position:absolute;top:124px;left:22px;z-index:500;padding:0 14px;background:var(--yellow);color:var(--ink)}
+#map-filter:hover{background:#fff}
 
-/* Bottom sheet — mobile */
-#sheet-handle{display:none}
+.cluster{background:var(--blue-dark);box-shadow:var(--window);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;width:100%;height:100%}
+.cluster:hover{background:var(--blue)}
+.cluster b{line-height:16px;padding-left:2px}
+.cluster i{display:block;width:calc(100% - 12px);height:6px}
+
+/* Side panel */
+#panel{position:absolute;z-index:600;top:22px;right:22px;bottom:40px;width:380px;background:var(--blue-dark);box-shadow:var(--window);display:flex;flex-direction:column}
 
 /* Add form */
-#add-section{padding:12px 14px;border-bottom:2px solid var(--border);flex-shrink:0}
-#add-section h2{font-size:9px;font-weight:700;color:var(--text-dim);text-transform:uppercase;letter-spacing:.1em;margin-bottom:8px}
-.fl{font-size:8px;font-weight:700;color:var(--text-dim);text-transform:uppercase;letter-spacing:.1em;margin-bottom:3px;display:block;margin-top:5px}
-.fl:first-of-type{margin-top:0}
-
-/* Search */
-#search-wrap{position:relative;margin-bottom:0}
-#inp-name{
-  width:100%;background:rgba(255,255,255,0.1);border:1.5px solid rgba(255,255,255,0.2);
-  color:var(--white);border-radius:7px;padding:7px 30px 7px 10px;
-  font-size:12px;font-family:'Inter',sans-serif;outline:none
-}
-#inp-name::placeholder{color:rgba(255,255,255,0.3)}
-#inp-name:focus{border-color:rgba(255,255,255,0.6);background:rgba(255,255,255,0.14)}
-#spin{position:absolute;right:9px;top:50%;transform:translateY(-50%);width:13px;height:13px;border:2px solid rgba(255,255,255,0.15);border-top-color:white;border-radius:50%;animation:spin .6s linear infinite;display:none}
-@keyframes spin{to{transform:translateY(-50%) rotate(360deg)}}
-#sugg{
-  position:absolute;top:calc(100% + 2px);left:0;right:0;
-  background:#1230b0;border:1.5px solid rgba(255,255,255,0.2);
-  border-radius:7px;z-index:9999;max-height:200px;overflow-y:auto;display:none;
-  box-shadow:0 8px 24px rgba(0,0,0,0.4)
-}
-#sugg::-webkit-scrollbar{width:4px}
-#sugg::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.2);border-radius:2px}
-.sug{padding:8px 12px;font-size:11px;color:var(--white);cursor:pointer;border-bottom:1px solid rgba(255,255,255,0.08)}
-.sug:last-child{border-bottom:none}
-.sug:hover,.sug.active{background:rgba(255,255,255,0.12)}
-.sug-name{font-weight:700;font-size:12px}
-.sug-detail{font-size:9px;color:rgba(255,255,255,0.5);margin-top:1px}
-.no-res{padding:10px 12px;font-size:11px;color:rgba(255,255,255,0.35);font-style:italic}
-.sug-manual{border-top:1px solid rgba(255,255,255,0.15)!important;background:rgba(147,197,253,0.06)}
-
-/* Selected badge */
-#sel-badge{
-  display:none;background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.2);
-  border-radius:6px;padding:6px 28px 6px 9px;font-size:11px;color:var(--white);
-  position:relative;margin-top:5px
-}
-#sel-badge .sb-name{font-weight:700}
-#sel-badge .sb-detail{font-size:9px;color:rgba(255,255,255,0.5);margin-top:1px}
-#clr-sel{position:absolute;right:7px;top:50%;transform:translateY(-50%);background:transparent;border:none;color:rgba(255,255,255,0.4);cursor:pointer;font-size:13px;line-height:1;padding:2px}
-#clr-sel:hover{color:var(--white)}
-
-#inp-type{
-  width:100%;background:rgba(255,255,255,0.1);border:1.5px solid rgba(255,255,255,0.2);
-  color:var(--white);border-radius:7px;padding:7px 10px;
-  font-size:12px;font-family:'Inter',sans-serif;outline:none
-}
-#inp-type:focus{border-color:rgba(255,255,255,0.6)}
-#inp-type option{background:#1a3fd4;color:white}
-#inp-pref{
-  width:100%;background:rgba(255,255,255,0.1);border:1.5px solid rgba(255,255,255,0.22);
-  color:var(--white);border-radius:7px;padding:7px 10px;
-  font-size:12px;font-family:'Inter',sans-serif;outline:none;margin-bottom:0
-}
-#inp-pref:focus{border-color:rgba(255,255,255,0.6)}
-#inp-pref option{background:#1a3fd4;color:white}
-
-.add-btn{
-  width:100%;background:var(--white);color:var(--blue);border:none;border-radius:7px;
-  padding:8px;font-size:12px;font-weight:900;cursor:pointer;
-  font-family:'Inter',sans-serif;text-transform:uppercase;letter-spacing:.04em;
-  margin-top:8px;transition:background .15s;-webkit-appearance:none
-}
-.add-btn:hover{background:#dde8ff}
-.add-btn:active{background:#c5d5ff}
+#add-section{padding:18px 18px 22px;border-bottom:3px solid var(--white);flex-shrink:0}
+#add-section h2{margin-bottom:12px}
+.fl{color:var(--text-dim);display:block;margin:13px 0 7px}
+.field{display:block;width:calc(100% - 6px);margin:0 3px;min-height:40px;background-color:var(--ink);border:none;box-shadow:var(--frame);--fc:#8ba2fa;padding:6px 11px;caret-color:var(--yellow);appearance:none;-webkit-appearance:none}
+.field::placeholder{color:#b9c7ff;opacity:1}
+.field:hover{--fc:#d3dcfb}
+.field:focus{outline:none;--fc:var(--yellow)}
+select.field{padding-right:32px;text-overflow:ellipsis;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 7 4' shape-rendering='crispEdges'%3E%3Cpath fill='white' d='M0 0h7v1H6v1H5v1H4v1H3V3H2V2H1V1H0z'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 11px center;background-size:14px 8px}
+select option{background:var(--ink);color:var(--white)}
+input[type=search]::-webkit-search-cancel-button{filter:brightness(0) invert(1)}
+#search-wrap{position:relative}
+#inp-name{padding-right:36px}
+#spin{position:absolute;right:15px;top:14px;width:12px;height:12px;background:var(--yellow);animation:blink .5s steps(1) infinite}
+#sugg{position:absolute;top:calc(100% + 9px);left:3px;right:3px;background:var(--ink);z-index:50;max-height:260px;box-shadow:var(--frame)}
+.sug{display:block;width:100%;text-align:left;background:none;border:none;padding:9px 12px;min-height:48px}
+.sug+.sug{border-top:3px solid var(--blue-deep)}
+.sug:hover,.sug.active{background:var(--white);color:var(--ink)}
+.sug-name,.sug-detail{display:block}
+.sug-detail{color:var(--text-dim)}
+.sug:hover .sug-detail,.sug.active .sug-detail{color:#33449a}
+.no-res{padding:12px;color:var(--text-dim)}
+#sel-badge{margin:12px 3px 0;display:flex;align-items:center;gap:8px;background:var(--blue);padding:0 0 0 12px}
+#sel-badge span{flex:1;min-width:0;overflow-wrap:anywhere}
+#cat-picker{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;padding:0 3px}
+.cat-btn{display:flex;align-items:center;justify-content:center;gap:7px;min-height:38px;padding:2px;background:var(--blue-deep);border:none;box-shadow:var(--frame);--fc:var(--line)}
+.cat-btn:hover{--fc:#fff}
+.cat-btn[aria-pressed=true]{background:var(--white);color:var(--ink);--fc:#fff}
+#add-err{background:var(--yellow);color:var(--ink);padding:10px 12px;margin:14px 3px 0}
+.add-btn{display:block;width:calc(100% - 6px);margin:20px 3px 0;min-height:44px;background:var(--yellow);color:var(--ink);border:none;box-shadow:var(--frame),inset 0 -4px #d99b1c;padding-bottom:4px}
+.add-btn:hover{background:#ffe48a}
 
 /* Log */
-#log-section{flex:1;display:flex;flex-direction:column;min-height:0}
-#log-head{
-  padding:9px 14px 7px;border-bottom:2px solid var(--border);
-  display:flex;align-items:center;gap:5px;flex-shrink:0
+#log-panel{flex:1;display:flex;flex-direction:column;min-height:0}
+#log-tools{padding:15px 15px 14px;display:grid;gap:15px;flex-shrink:0}
+.seg{display:flex;margin:0 3px;background:var(--ink);box-shadow:var(--frame);--fc:#8ba2fa}
+.seg button{flex:1;min-height:36px;border:none;background:none;color:var(--text-dim);display:flex;align-items:center;justify-content:center;gap:8px}
+.seg button:hover{color:var(--white)}
+.seg button[aria-pressed=true]{background:var(--white);color:var(--ink)}
+.seg button[aria-pressed=true]::before{content:"";width:6px;height:12px;background:currentColor;clip-path:polygon(0 0,33% 0,33% 17%,67% 17%,67% 33%,100% 33%,100% 67%,67% 67%,67% 83%,33% 83%,33% 100%,0 100%);animation:nudge .8s steps(1) infinite}
+@keyframes nudge{50%{transform:translateX(3px)}}
+.tool-row{display:flex;gap:9px}
+.tool-row .field{flex:1;min-width:0}
+.tool-row .field{flex:1 1 111px;padding-left:8px;padding-right:22px;background-position:right 6px center}
+.tool-row #cat-filter{flex-basis:143px}
+.icon-btn{flex-shrink:0;width:44px;height:44px;border:none;background:none;display:grid;place-items:center}
+.icon-btn:hover{background:var(--blue)}
+#sort-dir{height:auto;margin:0 3px;background:var(--ink);box-shadow:var(--frame);--fc:#8ba2fa}
+#sort-dir.rev svg{transform:rotate(180deg)}
+#loc-scroll{flex:1;min-height:0;padding-bottom:12px}
+
+#overview{margin:3px 18px 0;background:var(--ink);box-shadow:var(--frame);--fc:#8ba2fa}
+#overview summary{padding:10px 12px 12px;display:grid;grid-template-columns:1fr auto;align-items:center;gap:9px 8px;cursor:pointer;list-style:none}
+#overview summary::-webkit-details-marker{display:none}
+#pref-bar{grid-column:1/-1;display:flex;gap:1px;height:12px}
+#pref-bar i{flex:1;background:#2a3f9f}
+#pref-bar i.v{background:var(--green)}
+#pref-bar i.w{background:var(--yellow)}
+.chev{width:14px;height:14px;transform:rotate(-90deg)}
+#overview[open] .chev,[aria-expanded=true]>.chev{transform:none}
+#minimap-svg{display:block;height:240px;max-width:100%;margin:0 auto;shape-rendering:crispEdges}
+#minimap-svg .mp{stroke:var(--ink);stroke-width:1.5;cursor:pointer}
+#minimap-svg .mp:hover{stroke:var(--white)}
+.legend{display:flex;justify-content:center;gap:20px;color:var(--text-dim);padding:8px 0 14px}
+.legend i{display:inline-block;width:12px;height:12px;margin-right:8px}
+#minimap-tooltip{position:fixed;background:var(--ink);padding:5px 10px;pointer-events:none;z-index:9999;white-space:nowrap;box-shadow:var(--frame)}
+
+#list-head{display:flex;align-items:center;justify-content:space-between;min-height:50px;padding:3px 9px 0 18px;color:var(--text-dim)}
+.text-btn{background:none;border:none;color:var(--white);min-height:44px;padding:0 10px;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:5px}
+.text-btn:hover{color:var(--yellow)}
+#loc-list section+section{margin-top:12px}
+.grp-head{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:12px;width:100%;min-height:48px;padding:6px 18px;background:var(--blue);border:none;text-align:left}
+.grp-head:hover{background:#2850e8}
+.grp-head:focus-visible,.loc-main:focus-visible,#overview summary:focus-visible{outline-offset:-3px}
+.grp-name{flex:1;line-height:1.3;overflow-wrap:anywhere}
+.grp-n{display:flex;align-items:center;gap:7px;color:var(--mint)}
+.grp-n::before{content:"";width:9px;height:9px;background:currentColor}
+.grp-n.w{color:var(--yellow)}
+.loc-row+.loc-row{border-top:3px dotted var(--blue)}
+.loc-row.sel{background:var(--ink)}
+.loc-line{display:flex;align-items:center;gap:6px;padding-right:6px}
+.loc-main{flex:1;min-width:0;display:flex;align-items:center;gap:13px;min-height:64px;padding:8px 4px 8px 18px;background:none;border:none;text-align:left}
+.loc-main:hover .loc-name{color:var(--yellow)}
+.loc-icon{display:grid;place-items:center;width:33px;height:33px;margin:3px;background:var(--mint);color:var(--ink);box-shadow:var(--frame);--fc:var(--mint);flex-shrink:0}
+.loc-icon.w{background:var(--yellow);--fc:var(--yellow)}
+.loc-name{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;line-height:1.3}
+.loc-sub{display:block;color:var(--text-dim);line-height:1.25}
+.st-btn{flex-shrink:0;display:flex;align-items:center;gap:8px;min-height:36px;padding:0 10px;margin:3px;white-space:nowrap;border:none;background:none}
+.st-btn.visited{color:var(--mint)}
+.st-btn.visited:hover{box-shadow:var(--frame);--fc:var(--mint)}
+.st-btn.wishlist{color:var(--yellow);box-shadow:var(--frame);--fc:var(--yellow)}
+.st-btn.wishlist:hover{background:var(--yellow);color:var(--ink)}
+.st-btn.plain{box-shadow:var(--frame);--fc:#fff}
+.loc-edit{display:grid;grid-template-columns:1fr 1fr;gap:0 12px;padding:0 18px 20px}
+.loc-edit .fl{margin-top:4px}
+.del-btn{grid-column:1/-1;margin:18px 3px 0;min-height:44px;border:none;background:none;box-shadow:var(--frame);--fc:#fff}
+.del-btn:hover{background:var(--white);color:#b91c1c}
+.empty{padding:28px 22px;text-align:center;color:var(--text-dim)}
+.empty button{display:block;margin:10px auto 0}
+
+/* Message window */
+#toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);z-index:900;display:flex;align-items:center;gap:6px;width:max-content;max-width:calc(100vw - 40px);background:var(--blue-dark);padding:4px 6px 4px 18px;min-height:56px;box-shadow:var(--window)}
+#toast span{overflow-wrap:anywhere;padding:8px 10px 8px 0}
+#toast button{color:var(--yellow)}
+
+#drawer,#drawer-overlay,#tab-bar{display:none}
+
+/* Phone. Keep this query in step with PHONE in the script. */
+@media (max-width:700px),(max-height:500px) and (pointer:coarse){
+  #header{top:calc(12px + var(--safe-top));left:12px;right:12px;padding:11px 11px 11px 15px;gap:10px}
+  #header h1{line-height:20px}
+  #subtitle{margin-top:2px}
+  #rescue{top:calc(128px + var(--safe-top));left:12px;right:12px;width:auto}
+
+  #panel{inset:0;width:100%;box-shadow:none;padding-top:calc(112px + var(--safe-top));visibility:hidden}
+  .on-log #panel{visibility:visible}
+  #loc-scroll{padding-bottom:calc(112px + var(--safe-bot))}
+
+  #map-ctrl{left:12px;bottom:calc(126px + var(--safe-bot))}
+  #map-ctrl .zoom{display:none}
+  #map-filter{left:12px;top:calc(128px + var(--safe-top))}
+  .leaflet-bottom{bottom:calc(88px + var(--safe-bot))}
+
+  #tab-bar{position:absolute;z-index:710;left:12px;right:12px;bottom:calc(15px + var(--safe-bot));display:flex;align-items:center;gap:9px;padding:6px;background:var(--blue-dark);box-shadow:var(--window)}
+  .tab-btn,#tab-add{display:flex;align-items:center;justify-content:center;gap:9px;min-height:50px;border:none}
+  .tab-btn{flex:1;background:none;color:var(--text-dim)}
+  .tab-btn[aria-pressed=true]{color:var(--white);background:var(--ink)}
+  #tab-add{flex:1.25;margin:0 3px;min-height:44px;background:var(--yellow);color:var(--ink);box-shadow:var(--frame),inset 0 -4px #d99b1c;padding-bottom:4px}
+
+  .field,.cat-btn{min-height:44px}
+  .seg button,.st-btn{min-height:44px}
+  .st-btn{margin:0 3px}
+  .tool-row{gap:6px}
+  #spin{top:16px}
+  .add-btn{min-height:52px}
+  #toast{bottom:calc(98px + var(--safe-bot))}
+
+  #drawer-overlay{display:block;position:fixed;inset:0;z-index:799;visibility:hidden;background:repeating-conic-gradient(rgba(8,19,80,.92) 0 25%,rgba(8,19,80,.45) 0 50%) 0 0/6px 6px}
+  #drawer{display:flex;flex-direction:column;position:fixed;left:9px;right:9px;bottom:calc(12px + var(--safe-bot));z-index:800;max-height:calc(100% - 30px);background:var(--blue-dark);box-shadow:var(--window);transform:translateY(calc(100% + 40px));visibility:hidden;transition:transform .3s steps(7),visibility .3s}
+  .adding #drawer{transform:none;visibility:visible}
+  .adding #drawer-overlay{visibility:visible}
+  #drawer-head{display:flex;align-items:center;justify-content:space-between;padding:8px 6px 0 18px}
+  #drawer #add-section{border:none;padding:0 15px 20px}
+  #drawer #add-section h2{display:none}
+  #drawer #sugg{position:static;margin:12px 3px 0;max-height:34vh;max-height:34dvh}
 }
-#log-head h2{font-size:9px;font-weight:700;color:var(--text-dim);text-transform:uppercase;letter-spacing:.1em;flex:1}
-.ftab{
-  background:transparent;border:1px solid rgba(255,255,255,0.25);
-  color:rgba(255,255,255,0.55);border-radius:4px;padding:3px 8px;
-  font-size:8px;font-weight:700;cursor:pointer;font-family:'Inter',sans-serif;
-  text-transform:uppercase;transition:all .1s
+/* Narrow phones: the map credit takes two lines */
+@media (max-width:389px){#map-ctrl{bottom:calc(140px + var(--safe-bot))}}
+/* Phone held sideways: let the search and filters scroll away with the list */
+@media (max-height:500px) and (pointer:coarse){
+  #header h1 br{display:none}
+  #header{right:auto}
+  #tab-bar{left:auto;width:350px}
+  #map-ctrl{bottom:calc(24px + var(--safe-bot))}
+  #map-filter{top:calc(104px + var(--safe-top))}
+  #panel{padding-top:calc(92px + var(--safe-top))}
+  #log-panel{overflow-y:auto}
+  #loc-scroll{flex:none;overflow:visible}
 }
-.ftab.active{background:rgba(255,255,255,0.18);border-color:rgba(255,255,255,0.5);color:var(--white)}
-#loc-list{flex:1;overflow-y:auto;padding:6px 8px;display:flex;flex-direction:column;gap:2px}
-#loc-list::-webkit-scrollbar{width:4px}
-#loc-list::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.15);border-radius:2px}
-.loc-row{
-  display:flex;align-items:center;gap:8px;padding:7px 9px;border-radius:7px;
-  cursor:pointer;border:1px solid transparent;transition:background .1s
-}
-.loc-row:hover{background:rgba(255,255,255,0.1)}
-.loc-row.alt{background:rgba(255,255,255,0.07)}
-.loc-row.alt:hover{background:rgba(255,255,255,0.13)}
-.loc-row.sel{background:rgba(255,255,255,0.14);border-color:rgba(255,255,255,0.25)}
-.loc-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
-.dot-v{background:var(--green)}.dot-w{background:var(--yellow)}
-.loc-info{flex:1;min-width:0}
-.loc-name{font-size:12px;font-weight:700;color:var(--white);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.loc-pref{font-size:9px;color:rgba(255,255,255,0.45);margin-top:1px}
-.loc-del{background:transparent;border:none;color:rgba(255,255,255,0.25);cursor:pointer;font-size:14px;padding:2px 4px;flex-shrink:0;border-radius:4px;transition:all .1s}
-.loc-del:hover{color:#f87171;background:rgba(255,100,100,0.1)}
-.loc-pref-sel{
-  background:transparent;border:none;border-bottom:1px solid rgba(255,255,255,0.2);
-  color:rgba(255,255,255,0.5);font-size:9px;font-family:'Inter',sans-serif;
-  cursor:pointer;padding:1px 2px;margin-top:2px;outline:none;
-  -webkit-appearance:none;appearance:none;width:100%;
-}
-.loc-pref-sel:hover{color:rgba(255,255,255,0.8);border-bottom-color:rgba(255,255,255,0.5)}
-.loc-pref-sel:focus{color:white;border-bottom-color:white}
-.loc-pref-sel option{background:#1a3fd4;color:white;font-size:11px}
-.empty{font-size:11px;color:rgba(255,255,255,0.3);padding:16px 8px;text-align:center}
-
-/* Footer */
-#footer{
-  background:var(--blue);border-top:2px solid var(--border);
-  padding:8px 16px calc(8px + var(--safe-bot));
-  display:grid;grid-template-columns:1fr 1fr;gap:1px;flex-shrink:0
-}
-.meta-cell{padding:4px 8px}
-.meta-cell+.meta-cell{border-left:2px solid var(--border)}
-.mk{font-size:8px;font-weight:700;color:var(--text-dim);text-transform:uppercase;letter-spacing:.1em;margin-bottom:1px}
-.mv{font-size:13px;font-weight:900;color:var(--white)}
-
-
-
-/* Category picker */
-#cat-picker{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:6px}
-.cat-btn{
-  flex:1;min-width:calc(33% - 4px);padding:5px 4px;border-radius:6px;
-  background:rgba(255,255,255,0.08);border:1.5px solid rgba(255,255,255,0.15);
-  color:rgba(255,255,255,0.6);font-size:10px;font-family:'Inter',sans-serif;
-  cursor:pointer;text-align:center;transition:all .15s;line-height:1.3
-}
-.cat-btn:hover{background:rgba(255,255,255,0.14);border-color:rgba(255,255,255,0.3);color:white}
-.cat-btn.active{border-color:white;background:rgba(255,255,255,0.18);color:white;font-weight:700}
-/* Log row category icon */
-.loc-cat-icon{font-size:14px;flex-shrink:0;width:20px;text-align:center}
-/* Category change select in log */
-.loc-cat-sel{
-  background:transparent;border:none;border-bottom:1px solid rgba(255,255,255,0.2);
-  color:rgba(255,255,255,0.5);font-size:9px;font-family:'Inter',sans-serif;
-  cursor:pointer;padding:1px 2px;margin-top:1px;outline:none;
-  -webkit-appearance:none;appearance:none;width:100%;
-}
-.loc-cat-sel:hover{color:rgba(255,255,255,0.8)}
-.loc-cat-sel:focus{color:white}
-.loc-cat-sel option{background:#1a3fd4;color:white;font-size:11px}
-
-/* ── ADD/LOG PANELS ─────────────────────────────────── */
-/* Desktop: both panels stack normally inside #panel flex column */
-#add-panel{display:flex;flex-direction:column;flex-shrink:0}
-#log-panel{flex:1;display:flex;flex-direction:column;min-height:0;overflow:hidden}
-#log-panel #log-section{flex:1;display:flex;flex-direction:column;min-height:0}
-
-/* ── MINI-MAP ───────────────────────────────────────── */
-#minimap-section{
-  border-bottom:2px solid var(--border);flex-shrink:0;
-  padding:10px 14px 8px;background:rgba(0,0,20,0.2)
-}
-#minimap-head{
-  display:flex;align-items:center;margin-bottom:6px
-}
-#minimap-head h2{font-size:9px;font-weight:700;color:var(--text-dim);text-transform:uppercase;letter-spacing:.1em;flex:1}
-#minimap-legend{display:flex;gap:8px}
-.mm-leg{display:flex;align-items:center;gap:3px;font-size:8px;color:var(--text-dim)}
-.mm-dot{width:7px;height:7px;border-radius:2px}
-#minimap-svg{
-  width:100%;display:block;cursor:default;
-  border-radius:6px;overflow:hidden
-}
-#minimap-svg .mp{
-  stroke:rgba(255,255,255,0.25);stroke-width:0.5;
-  transition:fill 0.15s,fill-opacity 0.15s;cursor:pointer
-}
-#minimap-svg .mp:hover{stroke:white;stroke-width:1;fill-opacity:1!important}
-#minimap-tooltip{
-  position:fixed;background:#1a3fd4;border:1px solid rgba(255,255,255,0.3);
-  border-radius:5px;padding:3px 8px;font-size:10px;font-weight:700;color:white;
-  pointer-events:none;display:none;z-index:9999;white-space:nowrap;
-  font-family:'Inter',sans-serif;box-shadow:0 2px 8px rgba(0,0,0,0.4)
-}
-
-/* ── MOBILE ─────────────────────────────────────────── */
-@media(max-width:640px){
-  /* Tab bar — Map + Log only */
-  #tab-bar{
-    display:flex;background:var(--blue);border-top:2px solid var(--border);
-    flex-shrink:0;padding-bottom:var(--safe-bot);z-index:100
-  }
-  .tab-btn{
-    flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
-    padding:8px 4px 6px;background:transparent;border:none;color:rgba(255,255,255,0.45);
-    font-family:'Inter',sans-serif;font-size:10px;font-weight:700;cursor:pointer;
-    text-transform:uppercase;letter-spacing:.04em;gap:3px;transition:color .15s;
-    -webkit-tap-highlight-color:transparent
-  }
-  .tab-btn .tab-icon{font-size:20px;line-height:1}
-  .tab-btn.active{color:white}
-  .tab-btn.active .tab-icon{filter:drop-shadow(0 0 6px rgba(255,255,255,0.4))}
-
-  /* Floating add button on map */
-  #fab{
-    position:absolute;bottom:calc(var(--safe-bot) + 80px);right:16px;
-    width:56px;height:56px;border-radius:50%;z-index:600;
-    background:var(--blue);border:2px solid rgba(255,255,255,0.35);
-    color:white;font-size:28px;line-height:1;cursor:pointer;
-    box-shadow:0 4px 20px rgba(0,0,0,0.4);
-    display:flex;align-items:center;justify-content:center;
-    -webkit-tap-highlight-color:transparent;transition:transform .15s,background .15s
-  }
-  #fab:active{transform:scale(0.92);background:#0f2fa0}
-
-  /* Bottom drawer */
-  #drawer{
-    position:fixed;bottom:0;left:0;right:0;z-index:800;
-    background:var(--blue);
-    border-radius:20px 20px 0 0;
-    border-top:2px solid var(--border);
-    box-shadow:0 -8px 40px rgba(0,0,0,0.5);
-    transform:translateY(100%);
-    transition:transform .3s cubic-bezier(.32,.72,0,1);
-    max-height:92vh;display:flex;flex-direction:column;
-    padding-bottom:var(--safe-bot)
-  }
-  #drawer.open{transform:translateY(0)}
-  #drawer-handle{
-    display:flex;justify-content:center;padding:12px 0 8px;flex-shrink:0;cursor:pointer
-  }
-  #drawer-handle-bar{
-    width:40px;height:4px;border-radius:2px;background:rgba(255,255,255,0.25)
-  }
-  #drawer-head{
-    display:flex;align-items:center;padding:0 16px 12px;flex-shrink:0
-  }
-  #drawer-head h2{font-size:16px;font-weight:900;color:white;flex:1}
-  #drawer-close{
-    background:rgba(255,255,255,0.1);border:none;color:rgba(255,255,255,0.7);
-    width:32px;height:32px;border-radius:50%;font-size:18px;cursor:pointer;
-    display:flex;align-items:center;justify-content:center;
-    -webkit-tap-highlight-color:transparent
-  }
-  #drawer-body{overflow-y:auto;-webkit-overflow-scrolling:touch;flex:1;padding:0 0 20px}
-  #drawer-overlay{
-    position:fixed;inset:0;background:rgba(0,0,0,0);z-index:799;
-    pointer-events:none;transition:background .3s
-  }
-  #drawer-overlay.open{background:rgba(0,0,0,0.4);pointer-events:auto}
-
-  #app{flex-direction:column}
-  #header{padding:10px 14px 8px}
-  #header h1{font-size:18px}
-  #header p{font-size:10px}
-  .hstat{padding:4px 8px}
-  .hstat-n{font-size:16px}
-
-  /* Body becomes a view switcher */
-  #body{flex:1;min-height:0;position:relative;overflow:hidden}
-
-  /* Map tab — always rendered, shown/hidden */
-  #map-wrap{
-    position:absolute;inset:0;
-    transition:opacity .2s,transform .2s
-  }
-  #map-wrap.tab-hidden{opacity:0;pointer-events:none}
-  #map{width:100%;height:100%;border:none}
-
-  /* Panel becomes a full-screen overlay when active */
-  #panel{
-    position:absolute;inset:0;
-    width:100%;border-left:none;border-top:none;
-    border-radius:0;overflow-y:auto;overflow-x:hidden;
-    display:none;flex-direction:column;
-    background:var(--blue)
-  }
-  #map-wrap{border-right:none}
-  #panel.tab-active{display:flex}
-
-  /* Hide sheet handle on mobile tab layout */
-  #sheet-handle{display:none}
-
-  /* Add form full width */
-  #add-section{padding:14px 16px;flex-shrink:0}
-  #add-section h2{font-size:11px;margin-bottom:10px}
-  .fl{font-size:9px;margin-top:8px}
-  #inp-name,#inp-type,#inp-pref{font-size:14px;padding:10px 12px}
-  #inp-name{padding-right:36px}
-  .add-btn{font-size:14px;padding:12px;margin-top:10px}
-  .cat-btn{font-size:11px;padding:8px 4px;min-width:calc(33% - 4px)}
-
-  /* Mini-map smaller on mobile */
-  #minimap-section{padding:10px 16px 8px}
-  #minimap-svg{max-height:200px;width:auto;margin:0 auto;display:block}
-
-  /* Mobile: add-panel hidden (replaced by drawer), log-panel full screen */
-  #add-panel{display:none!important}
-
-  #log-panel{
-    display:none;flex-direction:column;
-    position:absolute;inset:0;overflow:hidden;
-    background:var(--blue)
-  }
-  #log-panel.mob-active{display:flex}
-
-  /* Drawer add form styling */
-  #drawer-add-section .fl{display:block;font-size:10px;font-weight:700;color:var(--text-dim);
-    text-transform:uppercase;letter-spacing:.1em;margin-bottom:5px;margin-top:12px}
-  #drawer-add-section input,#drawer-add-section select{
-    width:100%;background:rgba(255,255,255,0.1);border:1.5px solid rgba(255,255,255,0.22);
-    color:var(--white);border-radius:8px;padding:13px 14px;
-    font-size:16px;font-family:'Inter',sans-serif;outline:none;
-    -webkit-appearance:none;appearance:none
-  }
-  #drawer-add-section input::placeholder{color:rgba(255,255,255,0.32)}
-  #drawer-add-section input:focus,#drawer-add-section select:focus{border-color:rgba(255,255,255,0.65)}
-  #drawer-add-section select option{background:#1a3fd4;color:white}
-  #drawer-add-section #search-wrap{position:relative}
-  #drawer-add-section #spin{position:absolute;right:12px;top:50%;transform:translateY(-50%)}
-  #drawer-add-section #sugg{position:absolute;top:calc(100% + 2px);left:0;right:0;
-    background:#1230b0;border:1.5px solid rgba(255,255,255,0.2);border-radius:8px;
-    z-index:9999;max-height:220px;overflow-y:auto;display:none;
-    box-shadow:0 8px 24px rgba(0,0,0,0.4)}
-  #drawer-add-section #sel-badge{
-    background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.2);
-    border-radius:7px;padding:10px 36px 10px 12px;margin-top:6px;
-    font-size:12px;color:white;position:relative;display:none
-  }
-  #drawer-add-section #cat-picker{display:flex;flex-wrap:wrap;gap:6px;margin-top:0}
-  #drawer-add-section .cat-btn{
-    flex:1;min-width:calc(33% - 6px);padding:11px 4px;border-radius:8px;
-    font-size:13px
-  }
-  #drawer-add-section .add-btn{
-    width:100%;background:var(--white);color:var(--blue);border:none;border-radius:10px;
-    padding:15px;font-size:16px;font-weight:900;cursor:pointer;
-    font-family:'Inter',sans-serif;text-transform:uppercase
-  }
-
-  /* Log takes full height of log-panel */
-  #log-panel #log-section{
-    flex:1;display:flex;flex-direction:column;min-height:0;overflow:hidden
-  }
-  #log-panel #loc-list{
-    flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;
-    padding:6px 12px 16px;gap:0
-  }
-
-  /* Log rows */
-  .loc-row{
-    padding:14px 12px;border-radius:0;gap:12px;
-    border-bottom:1px solid rgba(255,255,255,0.07);
-    border-left:none;border-right:none;border-top:none;
-    min-height:64px
-  }
-  .loc-row:first-child{border-radius:8px 8px 0 0}
-  .loc-row:last-child{border-radius:0 0 8px 8px;border-bottom:none}
-  .loc-row.alt{background:rgba(255,255,255,0.05)}
-  .loc-row.sel{background:rgba(255,255,255,0.14)!important;border-color:rgba(255,255,255,0.2)!important}
-  .loc-name{font-size:15px;font-weight:700;line-height:1.2}
-  .loc-cat-icon{font-size:24px;width:30px}
-  .loc-dot{width:11px;height:11px}
-  .loc-del{
-    font-size:16px;width:36px;height:36px;min-width:36px;
-    display:flex;align-items:center;justify-content:center;
-    border-radius:50%;background:rgba(255,100,100,0.12);
-    border:1px solid rgba(255,100,100,0.2);color:rgba(255,150,150,0.7)
-  }
-  .loc-del:hover{background:rgba(255,100,100,0.25);color:#f87171}
-  .loc-pref-sel{font-size:13px;padding:4px 0;min-height:32px;color:rgba(255,255,255,0.6)}
-  .loc-cat-sel{font-size:13px;padding:4px 0;min-height:32px;width:auto!important;min-width:90px;color:rgba(255,255,255,0.6)}
-
-  /* Log head and controls */
-  #log-head{padding:12px 16px 10px;flex-wrap:wrap;gap:5px;background:var(--blue);flex-shrink:0}
-  #log-head h2{font-size:12px;width:100%}
-  .ftab{font-size:12px;padding:7px 14px;border-radius:20px;min-height:34px}
-  #log-controls{
-    padding:8px 16px 10px;gap:6px;flex-wrap:wrap;
-    background:rgba(0,0,20,0.2);flex-shrink:0
-  }
-  .sort-btn{font-size:12px;padding:7px 14px;border-radius:20px;min-height:34px}
-  .sort-dir{font-size:14px;padding:6px 12px;min-height:34px;border-radius:20px}
-
-  /* Add form */
-  #add-section{padding:16px 16px;flex-shrink:0}
-  #add-section h2{font-size:12px;margin-bottom:12px}
-  .fl{font-size:10px;margin-top:10px}
-  #inp-name,#inp-type,#inp-pref{font-size:16px;padding:12px 14px}
-  #inp-name{padding-right:40px}
-  .add-btn{font-size:16px;padding:14px;margin-top:12px;border-radius:10px}
-  .cat-btn{font-size:12px;padding:10px 4px;min-width:calc(33% - 4px);border-radius:8px}
-  .sug{padding:14px 16px}
-  .sug-name{font-size:14px}
-  .sug-detail{font-size:12px;margin-top:3px}
-  #sel-badge{padding:10px 36px 10px 12px;font-size:12px}
-  #clr-sel{font-size:16px}
-
-  /* Mini-map on add panel */
-  #minimap-section{padding:12px 16px 10px}
-  #minimap-svg{max-height:180px;width:auto;margin:0 auto;display:block}
-
-  #footer{display:none}
-
-  /* Suggestions dropdown bigger tap targets */
-  .sug{padding:12px 14px}
-  .sug-name{font-size:13px}
-  .sug-detail{font-size:11px}
-
-  #footer{display:none}
-}
-
-/* Sort controls */
-#log-controls{
-  padding:6px 14px 0;display:flex;align-items:center;gap:5px;flex-shrink:0;
-  border-bottom:2px solid var(--border);padding-bottom:6px
-}
-#log-controls span{font-size:8px;font-weight:700;color:var(--text-dim);text-transform:uppercase;letter-spacing:.1em;white-space:nowrap}
-.sort-btn{
-  background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.18);
-  color:rgba(255,255,255,0.55);border-radius:4px;padding:3px 7px;
-  font-size:9px;font-weight:700;cursor:pointer;font-family:'Inter',sans-serif;
-  white-space:nowrap;transition:all .1s
-}
-.sort-btn.active{background:rgba(255,255,255,0.18);border-color:rgba(255,255,255,0.5);color:white}
-.sort-dir{
-  background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.18);
-  color:rgba(255,255,255,0.55);border-radius:4px;padding:3px 6px;
-  font-size:10px;font-weight:700;cursor:pointer;font-family:'Inter',sans-serif;
-  line-height:1;transition:all .1s
-}
-.sort-dir:hover{background:rgba(255,255,255,0.14);color:white}
-
-/* Map layer controls */
-#layer-ctrl{
-  position:absolute;bottom:80px;left:10px;z-index:500;
-  display:flex;flex-direction:column;gap:4px
-}
-.layer-btn{
-  background:#1a3fd4;border:2px solid rgba(255,255,255,0.3);
-  color:white;border-radius:7px;padding:6px 10px;
-  font-size:10px;font-weight:700;cursor:pointer;font-family:'Inter',sans-serif;
-  white-space:nowrap;box-shadow:0 2px 10px rgba(0,0,0,0.35);
-  display:flex;align-items:center;gap:5px;transition:all .15s;
-  -webkit-tap-highlight-color:transparent
-}
-.layer-btn:hover{background:#2850e8;border-color:rgba(255,255,255,0.5)}
-.layer-btn.active{background:#0f2fa0;border-color:white}
-.layer-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
-
-@media(max-width:640px){
-  #layer-ctrl{bottom:80px;left:10px}
-  .layer-btn{font-size:11px;padding:8px 12px}
-  #log-controls{padding:6px 16px}
-  .sort-btn{font-size:10px;padding:4px 9px}
-}
-
-/* Prefecture groups in log */
-.pref-group{border-bottom:1px solid rgba(255,255,255,0.08)}
-.pref-group:last-child{border-bottom:none}
-.pref-group-header{
-  display:flex;align-items:center;gap:10px;
-  padding:10px 14px 10px 12px;cursor:pointer;
-  background:rgba(0,0,20,0.3);
-  user-select:none;-webkit-user-select:none;
-  transition:background .1s;position:sticky;top:0;z-index:2
-}
-.pref-group-header:hover{background:rgba(0,0,20,0.45)}
-.pref-group-header:active{background:rgba(0,0,20,0.55)}
-.pg-chevron{
-  font-size:11px;color:rgba(255,255,255,0.4);
-  transition:transform .2s;flex-shrink:0;width:14px;text-align:center
-}
-.pref-group.collapsed .pg-chevron{transform:rotate(-90deg)}
-.pg-name{font-size:12px;font-weight:700;color:white;flex:1}
-.pg-badges{display:flex;gap:4px;align-items:center}
-.pg-count{
-  font-size:10px;font-weight:700;padding:2px 7px;border-radius:10px;
-  background:rgba(255,255,255,0.1);color:rgba(255,255,255,0.6)
-}
-.pg-v{background:rgba(74,222,128,0.15);color:#4ade80}
-.pg-w{background:rgba(252,211,77,0.15);color:#fcd34d}
-.pref-group-body{overflow:hidden;transition:max-height .25s ease}
-.pref-group.collapsed .pref-group-body{max-height:0!important}
-
-/* Mobile tweaks for groups */
-@media(max-width:640px){
-  .pref-group-header{padding:13px 14px 13px 12px;position:sticky;top:0}
-  .pg-name{font-size:13px}
-  .pg-count{font-size:11px;padding:3px 9px}
-  .loc-row{border-bottom:1px solid rgba(255,255,255,0.06);border-radius:0}
-  .loc-row:last-child{border-bottom:none}
-}
-
-/* Sync status indicator */
-#sync-status{
-  display:flex;align-items:center;gap:6px;padding:6px 14px;
-  font-size:10px;font-weight:700;color:rgba(255,255,255,0.5);
-  border-bottom:2px solid var(--border);background:rgba(0,0,20,0.2);
-  flex-shrink:0;letter-spacing:.03em
-}
-#sync-dot{
-  width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,0.2);
-  flex-shrink:0;transition:background .3s
-}
-#sync-dot.syncing{background:#fcd34d;animation:pulse .8s infinite alternate}
-#sync-dot.ok{background:#4ade80}
-#sync-dot.error{background:#f87171}
-@keyframes pulse{from{opacity:1}to{opacity:0.3}}
-#sync-msg{flex:1}
-#sync-retry{background:transparent;border:1px solid rgba(255,255,255,0.2);color:rgba(255,255,255,0.5);border-radius:4px;padding:2px 7px;font-size:9px;cursor:pointer;font-family:'Inter',sans-serif;display:none}
-#sync-retry:hover{color:white;border-color:rgba(255,255,255,0.5)}
+@media (min-width:701px){#header h1 br{display:none}}
+@media (prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition-duration:.01ms!important}}
 </style>
 </head>
 <body>
 <div id="app">
-  <!-- Header -->
-  <div id="header">
+  <header id="header">
     <div id="header-text">
-      <h1>🗾 Japan Travel Log</h1>
-      <p id="subtitle">Start adding places below</p>
+      <h1>Japan <br>Travel Log</h1>
+      <p id="subtitle">Add your first place</p>
     </div>
-    <div id="stats-row">
-      <div class="hstat"><div class="hstat-n" id="sv">0</div><div class="hstat-l">Visited</div></div>
-      <div class="hstat"><div class="hstat-n" id="sw" style="color:var(--yellow)">0</div><div class="hstat-l">Wishlist</div></div>
-      <div class="hstat"><div class="hstat-n" id="sp" style="color:#93c5fd">0</div><div class="hstat-l">Prefs</div></div>
-    </div>
+    <button id="sync" class="busy" title="Sync now"><span id="sync-dot"></span><span id="sync-msg" role="status">Syncing…</span></button>
+  </header>
+
+  <div id="rescue" role="alert" hidden>
+    <p id="rescue-msg"></p>
+    <button id="rescue-keep">Keep them</button>
+    <button id="rescue-drop">Discard</button>
   </div>
 
-  <!-- Body -->
-  <div id="body">
+  <main id="body">
     <div id="map-wrap">
-      <div id="map"></div>
-      <div id="layer-ctrl">
-        <button class="layer-btn" id="btn-shinkansen" onclick="toggleLayer('shinkansen')">
-          <div class="layer-dot" style="background:#e11d48"></div>Shinkansen
-        </button>
-        <button class="layer-btn" id="btn-trains" onclick="toggleLayer('trains')">
-          <div class="layer-dot" style="background:#3b82f6"></div>Train Lines
-        </button>
-        <button class="layer-btn" id="btn-subway" onclick="toggleLayer('subway')">
-          <div class="layer-dot" style="background:#8b5cf6"></div>Subway/Metro
-        </button>
+      <div id="map" aria-label="Map of saved places"></div>
+      <button id="map-filter" class="map-btn" hidden></button>
+      <div id="map-ctrl">
+        <button class="map-btn zoom" id="btn-in" aria-label="Zoom in"><i data-px="plus"></i></button>
+        <button class="map-btn zoom" id="btn-out" aria-label="Zoom out"><i data-px="minus"></i></button>
+        <button class="map-btn" id="btn-fit"><i data-px="fit"></i>All places</button>
+        <button class="map-btn" id="btn-rail" aria-pressed="false"><i data-px="station"></i>Railways</button>
       </div>
     </div>
 
     <div id="panel">
-      <div id="sheet-handle"><div id="sheet-handle-bar"></div></div>
-
-      <!-- Sync status -->
-      <div id="sync-status">
-        <div id="sync-dot"></div>
-        <span id="sync-msg">Connecting…</span>
-        <button id="sync-retry" onclick="syncFromCloud()">Retry</button>
-      </div>
-
-      <!-- ADD PANEL — desktop only -->
-      <div id="add-panel">
-        <div id="add-section">
-          <h2>Add Location</h2>
-          <span class="fl">Search Place</span>
+      <div id="add-home">
+        <section id="add-section">
+          <h2>Add a place</h2>
+          <label class="fl" for="inp-name" id="name-label">Search for a place</label>
           <div id="search-wrap">
-            <input id="inp-name" placeholder="e.g. Fushimi Inari, Tokyo Tower…" autocomplete="off" inputmode="search"/>
-            <div id="spin"></div>
-            <div id="sugg"></div>
+            <input id="inp-name" class="field" placeholder="Fushimi Inari, Tokyo Tower…" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="sugg" aria-autocomplete="list"/>
+            <div id="spin" hidden></div>
+            <div id="sugg" class="scroll" role="listbox" aria-label="Search results" hidden></div>
           </div>
-          <div id="sel-badge">
-            <div class="sb-name" id="sb-name"></div>
-            <div class="sb-detail" id="sb-detail"></div>
-            <button id="clr-sel" onclick="clearSel()">✕</button>
+          <div id="sel-badge" hidden>
+            <span id="sb-text"></span>
+            <button id="clr-sel" class="icon-btn" aria-label="Clear chosen place"><i data-px="close"></i></button>
           </div>
-          <span class="fl">Prefecture <span style="font-weight:400;opacity:0.5;text-transform:none;letter-spacing:0">(auto-filled · override if wrong)</span></span>
-          <select id="inp-pref"><option value="">— select —</option></select>
-          <span class="fl">Category</span>
-          <div id="cat-picker">
-            <button class="cat-btn active" data-cat="landmark" onclick="setCat(this)">🏛 Landmark</button>
-            <button class="cat-btn" data-cat="food" onclick="setCat(this)">🍜 Food</button>
-            <button class="cat-btn" data-cat="hotel" onclick="setCat(this)">🏨 Hotel</button>
-            <button class="cat-btn" data-cat="station" onclick="setCat(this)">🚉 Station</button>
-            <button class="cat-btn" data-cat="airport" onclick="setCat(this)">✈️ Airport</button>
-            <button class="cat-btn" data-cat="port" onclick="setCat(this)">⛴ Port</button>
+          <label class="fl" for="inp-pref">Prefecture</label>
+          <select id="inp-pref" class="field"><option value="">Filled in from your search</option></select>
+          <span class="fl" id="cat-label">Category</span>
+          <div id="cat-picker" role="group" aria-labelledby="cat-label"></div>
+          <span class="fl" id="type-label">Status</span>
+          <div class="seg" id="type-picker" role="group" aria-labelledby="type-label">
+            <button data-type="visited" aria-pressed="true">Visited</button>
+            <button data-type="wishlist" aria-pressed="false">Wishlist</button>
           </div>
-          <span class="fl">Status</span>
-          <select id="inp-type">
-            <option value="visited">✅ Visited</option>
-            <option value="wishlist">⭐ Wishlist</option>
-          </select>
-          <button class="add-btn" onclick="addLoc()">+ Add Location</button>
-        </div>
-
-        <!-- Mini-map -->
-        <div id="minimap-section">
-          <div id="minimap-head">
-            <h2>Prefecture Overview</h2>
-            <div id="minimap-legend">
-              <div class="mm-leg"><div class="mm-dot" style="background:var(--green)"></div>Visited</div>
-              <div class="mm-leg"><div class="mm-dot" style="background:var(--yellow)"></div>Wishlist</div>
-              <div class="mm-leg"><div class="mm-dot" style="background:rgba(255,255,255,0.12)"></div>None</div>
-            </div>
-          </div>
-          <svg id="minimap-svg" viewBox="0 0 280 340" xmlns="http://www.w3.org/2000/svg">
-            <rect width="280" height="340" fill="rgba(0,0,30,0.5)" rx="6"/>
-            <g id="mm-prefs"></g>
-          </svg>
-        </div>
-        <div id="minimap-tooltip"></div>
+          <p id="add-err" role="alert" hidden></p>
+          <button class="add-btn" id="add-btn">Add place</button>
+        </section>
       </div>
 
-      <!-- LOG PANEL — shown on desktop always, mobile Log tab only -->
-      <div id="log-panel">
-        <div id="log-section">
-          <div id="log-head">
-            <h2>Log</h2>
-            <button class="ftab active" onclick="setF('all',this)">All</button>
-            <button class="ftab" onclick="setF('visited',this)">✅</button>
-            <button class="ftab" onclick="setF('wishlist',this)">⭐</button>
-            <button class="ftab" onclick="setF('station',this)">🚉</button>
-            <button class="ftab" onclick="setF('airport',this)">✈️</button>
-            <button class="ftab" onclick="setF('port',this)">⛴</button>
+      <section id="log-panel" aria-label="Your places">
+        <div id="log-tools">
+          <input id="log-q" class="field" type="search" placeholder="Search your places" aria-label="Search your places" autocomplete="off"/>
+          <div class="seg" id="status-filter" role="group" aria-label="Show">
+            <button data-f="all" aria-pressed="true">All</button>
+            <button data-f="visited" aria-pressed="false">Visited</button>
+            <button data-f="wishlist" aria-pressed="false">Wishlist</button>
           </div>
-          <div id="log-controls">
-            <span>Sort</span>
-            <button class="sort-btn active" id="sort-added" onclick="setSort('added',this)">Recent</button>
-            <button class="sort-btn" id="sort-name" onclick="setSort('name',this)">A–Z</button>
-            <button class="sort-btn" id="sort-pref" onclick="setSort('pref',this)">Prefecture</button>
-            <button class="sort-btn" id="sort-cat" onclick="setSort('cat',this)">Category</button>
-            <button class="sort-dir" id="sort-dir-btn" onclick="toggleSortDir()" title="Reverse order">↓</button>
+          <div class="tool-row">
+            <select id="cat-filter" class="field" aria-label="Category"><option value="all">All categories</option></select>
+            <select id="sort-by" class="field" aria-label="Sort by">
+              <option value="pref">Prefecture</option>
+              <option value="added">Newest first</option>
+              <option value="name">A–Z</option>
+              <option value="cat">Category</option>
+            </select>
+            <button id="sort-dir" class="icon-btn" aria-label="Reverse order" aria-pressed="false"><i data-px="down"></i></button>
           </div>
-          <div id="loc-list"><div class="empty">No locations yet — search above to add one.</div></div>
         </div>
-      </div>
+        <div id="loc-scroll" class="scroll">
+          <details id="overview">
+            <summary><span id="overview-msg"></span><i data-px="chev" class="chev"></i><div id="pref-bar" aria-hidden="true"></div></summary>
+            <svg id="minimap-svg" viewBox="20 5 250 275" aria-hidden="true"><g id="mm-prefs"></g></svg>
+            <div class="legend"><span><i style="background:var(--green)"></i>Visited</span><span><i style="background:var(--yellow)"></i>Wishlist only</span></div>
+          </details>
+          <div id="list-head"><span id="list-count" role="status"></span><button id="toggle-all" class="text-btn"></button></div>
+          <div id="loc-list"></div>
+        </div>
+      </section>
     </div>
-  </div>
+  </main>
 
-  <!-- Floating Add button (mobile only, sits over map) -->
-  <button id="fab" style="display:none" onclick="openDrawer()" aria-label="Add location">＋</button>
-
-  <!-- Bottom drawer overlay -->
-  <div id="drawer-overlay" onclick="closeDrawer()"></div>
-
-  <!-- Bottom drawer — add form -->
-  <div id="drawer">
-    <div id="drawer-handle" onclick="closeDrawer()"><div id="drawer-handle-bar"></div></div>
-    <div id="drawer-head">
-      <h2>Add Location</h2>
-      <button id="drawer-close" onclick="closeDrawer()">✕</button>
-    </div>
-    <div id="drawer-body">
-      <div id="drawer-form-mount"></div>
-    </div>
-  </div>
-
-  <!-- Tab bar (mobile only) — Map + Log only -->
-  <div id="tab-bar" style="display:none">
-    <button class="tab-btn active" id="tab-map" onclick="switchTab('map')">
-      <span class="tab-icon">🗺</span>Map
-    </button>
-    <button class="tab-btn" id="tab-log" onclick="switchTab('log')">
-      <span class="tab-icon">📋</span>Log
-    </button>
-  </div>
-
-  <!-- Footer (desktop only) -->
-  <div id="footer">
-    <div class="meta-cell"><div class="mk">Composition</div><div class="mv">47 Prefectures</div></div>
-    <div class="meta-cell"><div class="mk">Coverage</div><div class="mv" id="meta-cov">0 of 47</div></div>
-  </div>
+  <nav id="tab-bar" aria-label="Main">
+    <button class="tab-btn" id="tab-map" aria-pressed="true"><i data-px="map"></i>Map</button>
+    <button id="tab-add"><i data-px="plus"></i>Add</button>
+    <button class="tab-btn" id="tab-log" aria-pressed="false"><i data-px="log"></i>Log</button>
+  </nav>
 </div>
+
+<div id="drawer-overlay"></div>
+<div id="drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-title">
+  <div id="drawer-head">
+    <h2 id="drawer-title">Add a place</h2>
+    <button id="drawer-close" class="icon-btn" aria-label="Close"><i data-px="close"></i></button>
+  </div>
+  <div id="drawer-body" class="scroll"></div>
+</div>
+
+<div id="toast" hidden><span id="toast-msg" role="status"></span><button id="toast-act" class="text-btn">Undo</button></div>
+<div id="minimap-tooltip" hidden></div>
 
 <script>
 // ── Prefecture data ───────────────────────────────────
@@ -766,692 +417,661 @@ function resolveGeoName(props){
   return en||jp||'';
 }
 
-// ── App state ────────────────────────────────────────
-const SAMPLE=[
-  {id:1,name:"Senso-ji Temple",pref:"Tokyo",type:"visited",category:"landmark",lat:35.7148,lng:139.7967},
-  {id:2,name:"Fushimi Inari",pref:"Kyoto",type:"visited",category:"landmark",lat:34.9671,lng:135.7727},
-  {id:3,name:"Dotonbori",pref:"Osaka",type:"visited",category:"food",lat:34.6687,lng:135.5013},
-  {id:4,name:"Mt. Fuji",pref:"Shizuoka",type:"wishlist",category:"landmark",lat:35.3606,lng:138.7274},
-  {id:5,name:"Peace Memorial Park",pref:"Hiroshima",type:"visited",category:"landmark",lat:34.3955,lng:132.4534},
-  {id:6,name:"Arashiyama Bamboo Grove",pref:"Kyoto",type:"visited",category:"landmark",lat:35.0094,lng:135.672},
-  {id:7,name:"Shirakawa-go",pref:"Gifu",type:"wishlist",category:"landmark",lat:36.2575,lng:136.906}
-];
-let locs=[];
-try{locs=JSON.parse(localStorage.getItem('jpn-v3')||'null')||JSON.parse(JSON.stringify(SAMPLE));}
-catch(e){locs=JSON.parse(JSON.stringify(SAMPLE));}
-// nid will be updated after cloud sync
-let nid=Math.max(...locs.map(l=>l.id),0)+1,filt='all',selId=null;
-let map,prefLayer=null,markers={},selectedResult=null,searchTimer=null,activeIdx=-1;
-
-// ── Geocoding ────────────────────────────────────────
-async function geocode(q){
-  // Strategy 1: exact query in Japan
-  const base='https://nominatim.openstreetmap.org/search';
-  const headers={'User-Agent':'JapanTravelLog/1.0','Accept-Language':'en'};
-
-  // Run two queries in parallel: strict (name only) + broad (full text)
-  const [r1,r2]=await Promise.allSettled([
-    fetch(`${base}?q=${encodeURIComponent(q)}&format=json&limit=8&countrycodes=jp&addressdetails=1&namedetails=1`,{headers}).then(r=>r.json()),
-    fetch(`${base}?q=${encodeURIComponent(q+' Japan')}&format=json&limit=8&countrycodes=jp&addressdetails=1&namedetails=1`,{headers}).then(r=>r.json()),
-  ]);
-
-  const res1=r1.status==='fulfilled'?r1.value:[];
-  const res2=r2.status==='fulfilled'?r2.value:[];
-
-  // Merge and deduplicate by place_id
-  const seen=new Set();
-  const merged=[];
-  for(const r of [...res1,...res2]){
-    if(!seen.has(r.place_id)){seen.add(r.place_id);merged.push(r);}
-  }
-
-  // Score results: boost ones where name matches query closely
-  const ql=q.toLowerCase();
-  merged.sort((a,b)=>{
-    const an=(a.namedetails?.name||a.name||'').toLowerCase();
-    const bn=(b.namedetails?.name||b.name||'').toLowerCase();
-    const aMatch=an===ql?2:an.includes(ql)?1:0;
-    const bMatch=bn===ql?2:bn.includes(ql)?1:0;
-    return bMatch-aMatch;
-  });
-
-  return merged.slice(0,8);
-}
-
-function extractPref(address){
-  const state=address.state||address.province||'';
-  // 1. Direct Japanese lookup
-  if(JP2EN[state])return JP2EN[state];
-  // 2. Strip suffix and try again
-  const clean=state.replace(/ Prefecture$/i,'').replace(/[\u770c\u90fd\u9053\u5e9c]$/,'').trim();
-  if(JP2EN[clean])return JP2EN[clean];
-  // 3. Exact English match (case-insensitive, no partial)
-  const exact=Object.keys(PCENTER).find(p=>p.toLowerCase()===clean.toLowerCase());
-  if(exact)return exact;
-  return clean||'Unknown';
-}
-
-function showSugg(results){
-  const box=document.getElementById('sugg');
-  box._results=results;
-  let html='';
-  if(!results.length){
-    html='<div class="no-res">No results — try different spelling or paste Google Maps coords below</div>';
-  } else {
-    html=results.map((r,i)=>{
-      const pref=extractPref(r.address||{});
-      const parts=r.display_name.split(',');
-      const detail=parts.slice(1,3).join(',').trim();
-      const name=r.namedetails?.name||r.name||parts[0];
-      return `<div class="sug" data-i="${i}" onclick="pickSug(${i})">
-        <div class="sug-name">${name}</div>
-        <div class="sug-detail">${pref} · ${detail}</div>
-      </div>`;
-    }).join('');
-  }
-  // Always show coords fallback option at bottom
-  html+=`<div class="sug sug-manual" onclick="showCoordEntry()">
-    <div class="sug-name" style="color:#93c5fd">📍 Enter coordinates manually</div>
-    <div class="sug-detail">Paste from Google Maps if not found above</div>
-  </div>`;
-  box.innerHTML=html;
-  box.style.display='block';
-  activeIdx=-1;
-}
-
-function showCoordEntry(){
-  hideSugg();
-  const coords=window.prompt(
-    'Paste coordinates from Google Maps\n(e.g. "35.6762, 139.6503" or just the decimal pair)',
-    ''
-  );
-  if(!coords)return;
-  const match=coords.match(/(-?\d+\.\d+)[,\s]+(-?\d+\.\d+)/);
-  if(!match){alert('Could not read coordinates. Try format: 35.6762, 139.6503');return;}
-  const lat=+match[1],lng=+match[2];
-  if(lat<20||lat>47||lng<122||lng>154){
-    alert('Those coordinates are outside Japan. Please check and try again.');return;
-  }
-  const name=document.getElementById('inp-name').value.trim()||'Custom Location';
-  selectedResult={name,lat,lng,pref:''};
-  document.getElementById('sb-name').textContent=name;
-  document.getElementById('sb-detail').textContent=`${lat.toFixed(5)}, ${lng.toFixed(5)}`;
-  document.getElementById('sel-badge').style.display='block';
-  map.flyTo([lat,lng],15,{duration:0.7});
-}
-
-function pickSug(i){
-  const results=document.getElementById('sugg')._results||[];
-  const r=results[i];if(!r)return;
-  const pref=extractPref(r.address||{});
-  const name=r.name||r.display_name.split(',')[0];
-  selectedResult={name,lat:+r.lat,lng:+r.lon,pref};
-  document.getElementById('sb-name').textContent=name;
-  document.getElementById('sb-detail').textContent=pref+' · '+r.display_name.split(',').slice(1,3).join(',').trim();
-  document.getElementById('sel-badge').style.display='block';
-  document.getElementById('inp-name').value=name;
-  // Auto-set prefecture dropdown (user can override)
-  const prefSel=document.getElementById('inp-pref');
-  if(pref&&prefSel)prefSel.value=pref;
-  hideSugg();
-  map.flyTo([selectedResult.lat,selectedResult.lng],14,{duration:0.7});
-}
-
-function clearSel(){
-  selectedResult=null;
-  document.getElementById('sel-badge').style.display='none';
-  document.getElementById('inp-name').value='';
-  document.getElementById('inp-pref').value='';
-}
-function hideSugg(){document.getElementById('sugg').style.display='none';}
-
-document.getElementById('inp-name').addEventListener('input',function(){
-  const q=this.value.trim();
-  clearTimeout(searchTimer);hideSugg();
-  if(selectedResult&&selectedResult.name!==q){selectedResult=null;document.getElementById('sel-badge').style.display='none';}
-  if(q.length<2){document.getElementById('spin').style.display='none';return;}
-  document.getElementById('spin').style.display='block';
-  searchTimer=setTimeout(async()=>{
-    try{const res=await geocode(q);showSugg(res);}
-    catch(e){document.getElementById('sugg').innerHTML='<div class="no-res">Search unavailable</div>';document.getElementById('sugg').style.display='block';}
-    finally{document.getElementById('spin').style.display='none';}
-  },420);
-});
-
-document.getElementById('inp-name').addEventListener('keydown',function(e){
-  const box=document.getElementById('sugg');
-  const items=box.querySelectorAll('.sug');
-  if(e.key==='ArrowDown'){e.preventDefault();activeIdx=Math.min(activeIdx+1,items.length-1);items.forEach((el,i)=>el.classList.toggle('active',i===activeIdx));}
-  else if(e.key==='ArrowUp'){e.preventDefault();activeIdx=Math.max(activeIdx-1,0);items.forEach((el,i)=>el.classList.toggle('active',i===activeIdx));}
-  else if(e.key==='Enter'&&activeIdx>=0){e.preventDefault();pickSug(activeIdx);}
-  else if(e.key==='Escape')hideSugg();
-});
-document.addEventListener('click',e=>{if(!document.getElementById('search-wrap').contains(e.target))hideSugg();});
-
-// ── Map ──────────────────────────────────────────────
-function status(n){
-  const ls=locs.filter(l=>l.pref===n);
-  if(!ls.length)return null;
-  return ls.some(l=>l.type==='visited')?'visited':'wishlist';
-}
-
-function prefStyle(feature){
-  const n=resolveGeoName(feature.properties);
-  const s=status(n);
-  if(s==='visited')return{fillColor:'#4ade80',fillOpacity:0.32,color:'#22c55e',weight:2,opacity:1};
-  if(s==='wishlist')return{fillColor:'#fcd34d',fillOpacity:0.3,color:'#f59e0b',weight:1.5,opacity:1};
-  return{fillColor:'transparent',fillOpacity:0,color:'transparent',weight:0,opacity:0};
-}
-
-// Category definitions: emoji, pin colour, inner SVG symbol (viewBox 0 0 32 40, pin body centre ~16,14)
 const CAT={
-  landmark:{emoji:'🏛', color:'#60a5fa', sym:(c)=>`<rect x="11" y="9" width="10" height="8" rx="1" fill="${c}"/><rect x="9" y="16" width="14" height="2" rx="0.5" fill="${c}"/>`},
-  food:    {emoji:'🍜', color:'#fb923c', sym:(c)=>`<ellipse cx="16" cy="13" rx="5" ry="3.5" fill="${c}"/><line x1="16" y1="9.5" x2="16" y2="16.5" stroke="${c}" stroke-width="1.5" stroke-linecap="round"/>`},
-  hotel:   {emoji:'🏨', color:'#a78bfa', sym:(c)=>`<rect x="11" y="9" width="10" height="8" rx="1" fill="${c}"/><rect x="13" y="11" width="2.5" height="2.5" rx="0.3" fill="rgba(255,255,255,0.5)"/><rect x="16.5" y="11" width="2.5" height="2.5" rx="0.3" fill="rgba(255,255,255,0.5)"/>`},
-  station: {emoji:'🚉', color:'#34d399', sym:(c)=>`<rect x="10" y="9" width="12" height="7" rx="2" fill="${c}"/><circle cx="13" cy="17.5" r="1.5" fill="${c}"/><circle cx="19" cy="17.5" r="1.5" fill="${c}"/><line x1="13" y1="16" x2="19" y2="16" stroke="${c}" stroke-width="1"/>`},
-  airport: {emoji:'✈️', color:'#38bdf8', sym:(c)=>`<path d="M16 8 L16 18 M10 14 L22 14 M12 17 L20 17" stroke="${c}" stroke-width="2" stroke-linecap="round" fill="none"/>`},
-  port:    {emoji:'⛴',  color:'#2dd4bf', sym:(c)=>`<path d="M10 15 Q16 11 22 15 L21 18 L11 18 Z" fill="${c}"/><rect x="15" y="9" width="2" height="6" rx="0.5" fill="${c}"/>`},
+  landmark:{label:'Landmark'},
+  food:    {label:'Food',    sym:'<path d="M10 13h12a6 6 0 0 1-12 0zM14 10V7.500M18 10V7.500"/>'},
+  hotel:   {label:'Hotel',   sym:'<path d="M10 8v10M10 15.500h12V18M22 15.500V13a2 2 0 0 0-2-2h-5v4.500"/>'},
+  station: {label:'Station', sym:'<rect x="11.500" y="7.500" width="9" height="8.500" rx="2"/><path d="M11.500 12h9M13 16l-1.500 2.500M19 16l1.500 2.500"/>'},
+  airport: {label:'Airport', sym:'<path d="M16 7v11.500M10 14l6-3.500 6 3.500M13.500 18.500L16 17l2.500 1.500"/>'},
+  port:    {label:'Port',    sym:'<path d="M10 14.500h12l-2 4h-8zM12.500 14.500v-3.500h7v3.500M16 11V8"/>'},
 };
-const CAT_DEFAULT=CAT.landmark;
+const kind=l=>CAT[l.category]?l.category:'landmark';
+const catOf=l=>CAT[l.category]||CAT.landmark;
 
-function makeIcon(loc){
-  const cat=CAT[loc.category]||CAT_DEFAULT;
-  const inner='rgba(0,0,60,0.4)';
-  const pinColor=cat.color;
-  const sel=loc.id===selId;
-  const statusColor=loc.type==='visited'?'#4ade80':'#f59e0b';
-  return L.divIcon({
-    html:`<svg xmlns="http://www.w3.org/2000/svg" width="32" height="42" viewBox="0 0 32 42">
-      <filter id="dsf"><feDropShadow dx="0" dy="2" stdDeviation="2.5" flood-opacity="0.45"/></filter>
-      <path d="M16 2C10 2 5 7 5 13c0 9 11 27 11 27s11-18 11-27C27 7 22 2 16 2z"
-        fill="${pinColor}" stroke="${sel?'white':'rgba(0,0,0,0.2)'}" stroke-width="${sel?2.5:1}" filter="url(#dsf)"/>
-      ${cat.sym(inner)}
-      <circle cx="16" cy="32" r="3" fill="${statusColor}" stroke="white" stroke-width="1.5"/>
-    </svg>`,
-    iconSize:[32,42],iconAnchor:[16,42],popupAnchor:[0,-44],className:''
-  });
-}
-
-function renderMarkers(){
-  Object.values(markers).forEach(m=>map.removeLayer(m));
-  markers={};
-  locs.forEach(loc=>{
-    if(!loc.lat||!loc.lng)return;
-    const m=L.marker([loc.lat,loc.lng],{icon:makeIcon(loc),zIndexOffset:loc.id===selId?1000:0}).addTo(map);
-    const popCat=CAT[loc.category]||CAT_DEFAULT;
-    m.bindPopup(`<div style="font-family:'Inter',sans-serif">
-      <div style="font-weight:900;font-size:14px;margin-bottom:3px">${popCat.emoji} ${loc.name}</div>
-      <div style="font-size:11px;opacity:0.65">${loc.pref} Prefecture</div>
-      <div style="margin-top:8px;display:flex;gap:5px;flex-wrap:wrap">
-        <span style="font-size:11px;padding:3px 10px;border-radius:12px;background:rgba(255,255,255,0.15);border:1px solid rgba(255,255,255,0.25)">
-          ${loc.type==='visited'?'✅ Visited':'⭐ Wishlist'}
-        </span>
-        <span style="font-size:11px;padding:3px 10px;border-radius:12px;background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.2)">
-          ${popCat.emoji} ${(loc.category||'landmark').charAt(0).toUpperCase()+(loc.category||'landmark').slice(1)}
-        </span>
-      </div>
-    </div>`);
-    m.on('click',()=>selLoc(loc.id,false));
-    markers[loc.id]=m;
-  });
-}
-
-function renderPrefs(geo){
-  if(prefLayer){map.removeLayer(prefLayer);prefLayer=null;}
-  prefLayer=L.geoJSON(geo,{
-    style:prefStyle,
-    onEachFeature:(feature,layer)=>{
-      const n=resolveGeoName(feature.properties);
-      layer.on({
-        mouseover(e){
-          const s=status(n);
-          if(!s)layer.setStyle({fillColor:'#93c5fd',fillOpacity:0.15,color:'#93c5fd',weight:1,opacity:0.5});
-          else layer.setStyle({fillOpacity:s==='visited'?0.52:0.48});
-          layer.bindTooltip(`<span style="font-family:'Inter',sans-serif;font-weight:700;font-size:13px">${n}</span>`,{sticky:true}).openTooltip(e.latlng);
-        },
-        mouseout(){layer.closeTooltip();layer.setStyle(prefStyle(feature));},
-        click(){const c=PCENTER[n];if(c)map.flyTo(c,9,{duration:0.6});}
-      });
-    }
-  }).addTo(map);
-}
-
-// ── TRAIN LAYERS ─────────────────────────────────────────────────────
-// Using OpenRailwayMap tiles — free public tile service for railway data
-const TRAIN_LAYERS={
-  shinkansen:{
-    url:'https://tiles.openrailwaymap.org/standard/{z}/{x}/{y}.png',
-    // We filter visually via CSS opacity but use the maxspeed layer for Shinkansen
-    // Actually use the OpenRailwayMap maxspeed layer which highlights high-speed lines in red
-    urlAlt:'https://tiles.openrailwaymap.org/maxspeed/{z}/{x}/{y}.png',
-    active:false, layer:null,
-    attr:'© <a href="https://www.openrailwaymap.org">OpenRailwayMap</a>'
-  },
-  trains:{
-    url:'https://tiles.openrailwaymap.org/standard/{z}/{x}/{y}.png',
-    active:false, layer:null,
-    attr:'© <a href="https://www.openrailwaymap.org">OpenRailwayMap</a>'
-  },
-  subway:{
-    url:'https://tiles.openrailwaymap.org/standard/{z}/{x}/{y}.png',
-    active:false, layer:null,
-    attr:'© <a href="https://www.openrailwaymap.org">OpenRailwayMap</a>'
-  }
+// ── Pixel sprites ─────────────────────────────────────
+// Each icon is a 12×12 grid; # is a filled pixel.
+const SPRITES={
+  landmark:'............|############|############|.##########.|..##....##..|..##....##..|.##########.|.##########.|..##....##..|..##....##..|..##....##..|..##....##..',
+  food:'...#...#....|....#...#...|...#...#....|............|############|############|.##########.|.##########.|..########..|...######...|....####....|...######...',
+  hotel:'............|............|#...........|#...........|#.###.......|#.###.#####.|#.###.######|############|############|#..........#|#..........#|............',
+  station:'..########..|.##########.|.#...##...#.|.#...##...#.|.#...##...#.|.##########.|.##########.|.#..####..#.|.##########.|..########..|..#......#..|.#........#.',
+  airport:'.....##.....|.....##.....|.....##.....|....####....|..########..|############|##...##...##|.....##.....|.....##.....|....####....|...######...|............',
+  port:'.....#......|.....####...|.....####...|.....#......|...#####....|...#.#.#....|...#####....|############|.##########.|.##########.|............|##..##..##..',
+  map:'...######...|..########..|.###....###.|.##......##.|.##......##.|.###....###.|..########..|...######...|....####....|....####....|.....##.....|.....##.....',
+  log:'............|##.#########|##.#########|............|............|##.#########|##.#########|............|............|##.#########|##.#########|............',
+  plus:'............|.....##.....|.....##.....|.....##.....|.....##.....|.##########.|.##########.|.....##.....|.....##.....|.....##.....|.....##.....|............',
+  minus:'............|............|............|............|............|.##########.|.##########.|............|............|............|............|............',
+  close:'............|.##......##.|.###....###.|..###..###..|...######...|....####....|....####....|...######...|..###..###..|.###....###.|.##......##.|............',
+  more:'............|............|............|............|............|##...##...##|##...##...##|............|............|............|............|............',
+  down:'............|.....##.....|.....##.....|.....##.....|.....##.....|.....##.....|.##..##..##.|.###.##.###.|..########..|...######...|....####....|.....##.....',
+  chev:'............|............|............|............|############|.##########.|..########..|...######...|....####....|.....##.....|............|............',
+  check:'............|............|..........##|.........###|........###.|##.....###..|###...###...|.###.###....|..#####.....|...###......|....#.......|............',
+  fit:'####....####|####....####|##........##|##........##|............|............|............|............|##........##|##........##|####....####|####....####'
 };
+const spritePath=name=>SPRITES[name].split('|').flatMap((row,y)=>[...row.matchAll(/#+/g)].map(m=>`M${m.index} ${y}h${m[0].length}v1h-${m[0].length}z`)).join('');
+const px=(name,cls='')=>`<svg class="px ${cls}" viewBox="0 0 12 12" aria-hidden="true"><path d="${spritePath(name)}"/></svg>`;
+document.querySelectorAll('[data-px]').forEach(el=>{el.outerHTML=px(el.dataset.px,el.className);});
 
-// Since OpenRailwayMap uses a single "standard" layer for all railways,
-// we use their specialized layers:
-// - maxspeed: colours lines by speed, great for seeing Shinkansen (red = 250km/h+)
-// - standard: all railway infrastructure
-// For subway specifically we can't get a separate tile layer without a key,
-// so we use standard at high zoom where subways become visible
+// ── Helpers ───────────────────────────────────────────
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const plural=(n,w)=>`${n} ${w}${n===1?'':'s'}`;
+const press=(btns,on)=>btns.forEach(b=>b.setAttribute('aria-pressed',String(on(b))));
+const PHONE=matchMedia('(max-width:700px),(max-height:500px) and (pointer:coarse)');
+const CALM=matchMedia('(prefers-reduced-motion:reduce)');
+function readStore(key,fallback){try{return JSON.parse(localStorage.getItem(key))??fallback;}catch(e){return fallback;}}
+function writeStore(key,val){try{localStorage.setItem(key,JSON.stringify(val));return true;}catch(e){return false;}}
 
-function toggleLayer(key){
-  const cfg=TRAIN_LAYERS[key];
-  if(!cfg)return;
-  cfg.active=!cfg.active;
-  const btn=document.getElementById('btn-'+key);
-  btn?.classList.toggle('active',cfg.active);
+// ── State ─────────────────────────────────────────────
+const K_LOCS='jpn-v3',K_PENDING='jpn-pending-v1',K_RESCUE='jpn-rescue-v1',K_COLLAPSED='jpn-collapsed-v1';
+let locs=readStore(K_LOCS,[]);
+if(!Array.isArray(locs))locs=[];
+// Changes not yet confirmed by the cloud: {id:{op:'save'|'delete',v}}
+let pending=readStore(K_PENDING,null);
+// Before the queue existed, failed uploads left no trace, so the first sync compares lists instead.
+let firstQueueRun=pending===null;
+pending=pending||{};
+let rescue=readStore(K_RESCUE,[]);
+const collapsed=new Set(readStore(K_COLLAPSED,[]));
+let selId=null,editId=null,query='',statusF='all',catF='all',sortKey='pref',sortRev=false;
+let map,pins,markers={},prefLayer=null,geo=null,mapTouched=false,railLayer=null;
 
-  if(cfg.active){
-    // Choose the right tile URL per layer type
-    let tileUrl;
-    if(key==='shinkansen'){
-      // maxspeed layer shows Shinkansen prominently in red/orange
-      tileUrl='https://tiles.openrailwaymap.org/maxspeed/{z}/{x}/{y}.png';
-    } else if(key==='trains'){
-      tileUrl='https://tiles.openrailwaymap.org/standard/{z}/{x}/{y}.png';
-    } else {
-      // subway - standard layer, works best at zoom 12+
-      tileUrl='https://tiles.openrailwaymap.org/standard/{z}/{x}/{y}.png';
-    }
-    cfg.layer=L.tileLayer(tileUrl,{
-      maxZoom:19,
-      minZoom:5,
-      opacity: key==='shinkansen'?0.9:key==='subway'?0.75:0.85,
-      attribution:cfg.attr,
-      zIndex: key==='shinkansen'?450:key==='trains'?440:430,
-      bounds: L.latLngBounds(L.latLng(24.0,122.5), L.latLng(46.0,146.5))
-    }).addTo(map);
-
-    // Hint for subway
-    if(key==='subway'&&map.getZoom()<11){
-      map.flyTo(map.getCenter(),12,{duration:0.5});
-    }
-  } else {
-    if(cfg.layer){map.removeLayer(cfg.layer);cfg.layer=null;}
-  }
+const find=id=>locs.find(l=>l.id===id);
+let lastId=0;
+// Time-based so two devices adding places while offline don't pick the same id. Fits a 32-bit integer column.
+function newId(){
+  const secs=Math.floor((Date.now()-Date.UTC(2026,0,1))/1000);
+  lastId=Math.max(secs,lastId+1,...locs.map(l=>l.id+1));
+  return lastId;
+}
+function statusOf(pref){
+  let s=null;
+  for(const l of locs)if(l.pref===pref){if(l.type==='visited')return 'visited';s='wishlist';}
+  return s;
 }
 
-function selLoc(id,fly=true){
-  selId=id;
-  const loc=locs.find(l=>l.id===id);
-  if(fly&&loc?.lat){
-    map.flyTo([loc.lat,loc.lng],14,{duration:0.7});
-    if(window.innerWidth<=640)switchTab('map');
-  }
-  renderMarkers();drawList();
-  if(markers[id])setTimeout(()=>markers[id].openPopup(),750);
-}
-
-function addLoc(){
-  const type=document.getElementById('inp-type').value;
-  if(!selectedResult){
-    if(!document.getElementById('inp-name').value.trim()){alert('Search for a place first.');return;}
-    alert('Please pick a result from the dropdown to get the exact location.');return;
-  }
-  // Use manually selected prefecture if set, otherwise fall back to geocoded one
-  const manualPref=document.getElementById('inp-pref').value;
-  const pref=manualPref||selectedResult.pref||'Unknown';
-  const category=document.querySelector('#cat-picker .cat-btn.active')?.dataset?.cat||'landmark';
-  const loc={id:nid++,name:selectedResult.name,pref,type,category,lat:selectedResult.lat,lng:selectedResult.lng};
-  locs.unshift(loc);saveLocal();pushLoc(loc);
-  if(window._geo)renderPrefs(window._geo);
-  renderMarkers();drawList();updateStats();
-  selLoc(loc.id);clearSel();
-  if(window.innerWidth<=640){closeDrawer();switchTab('map');}
-}
-
-function delLoc(id,e){
-  e.stopPropagation();
-  locs=locs.filter(l=>l.id!==id);
-  if(markers[id]){map.removeLayer(markers[id]);delete markers[id];}
-  if(selId===id)selId=null;
-  saveLocal();deleteLoc(id);if(window._geo)renderPrefs(window._geo);drawList();updateStats();
-}
-
-function changePref(id,newPref){
-  const loc=locs.find(l=>l.id===id);
-  if(!loc||!newPref)return;
-  loc.pref=newPref;
-  saveLocal();pushLoc(loc);
-  if(window._geo)renderPrefs(window._geo);
-  updateStats();
-}
-
-function changeCategory(id,newCat){
-  const loc=locs.find(l=>l.id===id);
-  if(!loc||!newCat)return;
-  loc.category=newCat;
-  saveLocal();pushLoc(loc);renderMarkers();drawList();
-}
-
-let _selCat='landmark';
-function setCat(el){
-  _selCat=el.dataset.cat;
-  document.querySelectorAll('.cat-btn').forEach(b=>b.classList.remove('active'));
-  el.classList.add('active');
-}
-
-let catFilt='all';
-function setF(f,el){
-  filt=f;document.querySelectorAll('.ftab').forEach(t=>t.classList.remove('active'));el.classList.add('active');drawList();
-}
-
-let sortKey='added', sortDir=1; // 1=asc/recent-first, -1=desc
-function setSort(key,el){
-  sortKey=key;
-  document.querySelectorAll('.sort-btn').forEach(b=>b.classList.remove('active'));
-  el.classList.add('active');
-  drawList();
-}
-function toggleSortDir(){
-  sortDir*=-1;
-  document.getElementById('sort-dir-btn').textContent=sortDir===1?'↓':'↑';
-  drawList();
-}
-function sortLocs(arr){
-  const a=[...arr];
-  a.sort((x,y)=>{
-    let v=0;
-    if(sortKey==='added') v=y.id-x.id; // newest first by default
-    else if(sortKey==='name') v=x.name.localeCompare(y.name);
-    else if(sortKey==='pref') v=x.pref.localeCompare(y.pref)||x.name.localeCompare(y.name);
-    else if(sortKey==='cat') v=(x.category||'landmark').localeCompare(y.category||'landmark')||x.name.localeCompare(y.name);
-    return v*sortDir;
-  });
-  return a;
-}
-
-// Track which groups are collapsed
-const collapsedGroups=new Set();
-
-function toggleGroup(pref){
-  if(collapsedGroups.has(pref))collapsedGroups.delete(pref);
-  else collapsedGroups.add(pref);
-  // Just toggle the class — no redraw needed
-  const grpEl=document.getElementById('pg-'+CSS.escape(pref));
-  if(!grpEl)return;
-  grpEl.classList.toggle('collapsed',collapsedGroups.has(pref));
-  // Fix body max-height
-  const body=grpEl.querySelector('.pref-group-body');
-  if(body){
-    if(collapsedGroups.has(pref)){body.style.maxHeight='0';}
-    else{body.style.maxHeight=body.scrollHeight+'px';}
-  }
-}
-
-function locRow(loc,idx){
-  const opts=Object.keys(PCENTER).sort().map(p=>`<option value="${p}"${p===loc.pref?' selected':''}>${p}</option>`).join('');
-  const rowCat=CAT[loc.category]||CAT_DEFAULT;
-  const catOpts=Object.keys(CAT).map(k=>`<option value="${k}"${k===(loc.category||'landmark')?' selected':''}>${CAT[k].emoji} ${k.charAt(0).toUpperCase()+k.slice(1)}</option>`).join('');
-  const isAlt=idx%2===1;
-  return `<div class="loc-row${isAlt?' alt':''}${loc.id===selId?' sel':''}" onclick="selLoc(${loc.id})">
-    <div class="loc-cat-icon" style="color:${rowCat.color}">${rowCat.emoji}</div>
-    <div class="loc-info">
-      <div class="loc-name">${loc.name}</div>
-      <div style="display:flex;gap:5px;margin-top:2px">
-        <select class="loc-pref-sel" style="flex:1;min-width:0" onclick="event.stopPropagation()" onchange="changePref(${loc.id},this.value)">${opts}</select>
-        <select class="loc-cat-sel" style="flex:0 0 auto;width:auto;min-width:80px" onclick="event.stopPropagation()" onchange="changeCategory(${loc.id},this.value)">${catOpts}</select>
-      </div>
-    </div>
-    <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;flex-shrink:0">
-      <div class="loc-dot ${loc.type==='visited'?'dot-v':'dot-w'}" style="margin:0"></div>
-      <button class="loc-del" onclick="delLoc(${loc.id},event)" aria-label="Remove">✕</button>
-    </div>
-  </div>`;
-}
-
-function drawList(){
-  const el=document.getElementById('loc-list');
-  const filtered=sortLocs(locs.filter(l=>(filt==='all'||l.type===filt||l.category===filt)));
-  if(!filtered.length){el.innerHTML='<div class="empty">No locations yet — tap Add to get started.</div>';return;}
-
-  // Group by prefecture
-  const groups={};
-  filtered.forEach(loc=>{
-    const p=loc.pref||'Unknown';
-    if(!groups[p])groups[p]=[];
-    groups[p].push(loc);
-  });
-
-  // Sort group keys
-  const sortedPrefs=Object.keys(groups).sort((a,b)=>a.localeCompare(b));
-
-  el.innerHTML=sortedPrefs.map(pref=>{
-    const items=groups[pref];
-    const vCount=items.filter(l=>l.type==='visited').length;
-    const wCount=items.filter(l=>l.type==='wishlist').length;
-    const isCollapsed=collapsedGroups.has(pref);
-    const bodyContent=items.map((loc,i)=>locRow(loc,i)).join('');
-    const safeId='pg-'+pref.replace(/[^a-zA-Z0-9]/g,'-');
-    return `<div class="pref-group${isCollapsed?' collapsed':''}" id="${safeId}">
-      <div class="pref-group-header" onclick="toggleGroup('${pref.replace(/'/g,"\'")}')">
-        <span class="pg-chevron">▼</span>
-        <span class="pg-name">${pref}</span>
-        <div class="pg-badges">
-          ${vCount?`<span class="pg-count pg-v">✅ ${vCount}</span>`:''}
-          ${wCount?`<span class="pg-count pg-w">⭐ ${wCount}</span>`:''}
-        </div>
-      </div>
-      <div class="pref-group-body" style="max-height:${isCollapsed?'0':items.length*80+'px'}">
-        ${bodyContent}
-      </div>
-    </div>`;
-  }).join('');
-}
-
-function updateStats(){
-  const v=locs.filter(l=>l.type==='visited').length;
-  const w=locs.filter(l=>l.type==='wishlist').length;
-  const p=new Set(locs.map(l=>l.pref)).size;
-  document.getElementById('sv').textContent=v;
-  document.getElementById('sw').textContent=w;
-  document.getElementById('sp').textContent=p;
-  document.getElementById('meta-cov').textContent=p+' of 47';
-  document.getElementById('subtitle').textContent=v+' place'+(v!==1?'s':'')+' visited · '+p+' prefecture'+(p!==1?'s':'');
-  renderMiniMap();
-}
-
-// ── SUPABASE SYNC ────────────────────────────────────────────────────
+// ── Cloud sync ────────────────────────────────────────
 const SB_URL='https://idjeaslzszqperkkqpay.supabase.co';
 const SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlkamVhc2x6c3pxcGVya2txcGF5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODEzNjEzOTYsImV4cCI6MjA5NjkzNzM5Nn0.Ojv1ex_5eu8pqXT-uErBWbnBZc1Rvj1-CMgvGkKYTb4';
 
-function sbHeaders(){
-  return {
-    'apikey':SB_KEY,
-    'Authorization':'Bearer '+SB_KEY,
-    'Content-Type':'application/json',
-    'Prefer':'resolution=merge-duplicates'
-  };
-}
+let storageOk=true,changeSeq=0,flushing=null,syncing=false,retryTimer=null;
+function saveLocal(){storageOk=writeStore(K_LOCS,locs)&&writeStore(K_PENDING,pending);}
 
-function setSyncStatus(state,msg){
-  const dot=document.getElementById('sync-dot');
-  const msgEl=document.getElementById('sync-msg');
-  const retry=document.getElementById('sync-retry');
-  if(!dot)return;
-  dot.className=state==='syncing'?'syncing':state==='ok'?'ok':state==='error'?'error':'';
-  msgEl.textContent=msg;
-  retry.style.display=state==='error'?'block':'none';
-}
-
-// Save to localStorage as backup always
-function saveLocal(){
-  try{localStorage.setItem('jpn-v3',JSON.stringify(locs));}catch(e){}
-}
-
-// Push a single location upsert to Supabase
-async function pushLoc(loc){
+async function api(path,opts={}){
+  const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),15000);
   try{
-    const r=await fetch(SB_URL+'/rest/v1/locations',{
-      method:'POST',
-      headers:sbHeaders(),
-      body:JSON.stringify({
-        id:loc.id,name:loc.name,pref:loc.pref||'',
-        type:loc.type||'visited',category:loc.category||'landmark',
-        lat:loc.lat,lng:loc.lng,
-        updated_at:new Date().toISOString()
-      })
-    });
-    if(!r.ok)throw new Error(await r.text());
-    setSyncStatus('ok','Synced');
-  }catch(e){
-    console.error('pushLoc',e);
-    setSyncStatus('error','Sync failed — saved locally');
-  }
+    const r=await fetch(SB_URL+'/rest/v1/locations'+path,{...opts,signal:ctl.signal,headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY,...opts.headers}});
+    if(!r.ok){const e=new Error(await r.text());e.status=r.status;throw e;}
+    return r;
+  }finally{clearTimeout(t);}
 }
 
-// Delete a location from Supabase
-async function deleteLoc(id){
-  try{
-    await fetch(SB_URL+'/rest/v1/locations?id=eq.'+id,{
-      method:'DELETE',headers:sbHeaders()
-    });
-  }catch(e){console.error('deleteLoc',e);}
+function showSync(state){
+  const n=Object.keys(pending).length;
+  $('sync').className=state;
+  $('sync-msg').textContent=state==='busy'?(n?'Saving…':'Syncing…'):state==='ok'?'Synced':n?`${n} not synced`:'Offline';
 }
 
-// Pull all locations from Supabase
-async function syncFromCloud(){
-  setSyncStatus('syncing','Syncing…');
-  try{
-    const r=await fetch(SB_URL+'/rest/v1/locations?select=*&order=id.asc',{
-      headers:{'apikey':SB_KEY,'Authorization':'Bearer '+SB_KEY}
-    });
-    if(!r.ok)throw new Error(await r.text());
-    const data=await r.json();
-    if(data&&Array.isArray(data)&&data.length>0){
-      locs=data.map(row=>({
-        id:row.id,name:row.name,pref:row.pref,
-        type:row.type,category:row.category,
-        lat:row.lat,lng:row.lng
-      }));
-      nid=Math.max(...locs.map(l=>l.id),0)+1;
-      saveLocal();
-      renderMarkers();
-      if(window._geo)renderPrefs(window._geo);
-      drawList();updateStats();renderMiniMap();
-    } else if(data&&data.length===0){
-      // Cloud is empty — push local data up
-      if(locs.length>0){
-        setSyncStatus('syncing','Uploading local data…');
-        await pushAllToCloud();
+function queue(id,op){
+  pending[id]={op,v:Date.now()+'-'+(++changeSeq)};
+  saveLocal();showSync('busy');flush();
+}
+
+// Send queued changes one at a time. An entry leaves the queue only once the cloud accepts it.
+function flush(){
+  if(flushing)return flushing;
+  clearTimeout(retryTimer);
+  flushing=(async()=>{
+    const failed=new Set();
+    for(;;){
+      const id=Object.keys(pending).find(k=>!failed.has(k+pending[k].v));
+      if(!id)break;
+      const job=pending[id],loc=find(+id);
+      try{
+        if(job.op==='delete')await api('?id=eq.'+id,{method:'DELETE'});
+        else if(loc)await api('',{
+          method:'POST',
+          headers:{'Content-Type':'application/json',Prefer:'resolution=merge-duplicates'},
+          body:JSON.stringify({id:loc.id,name:loc.name,pref:loc.pref||'',type:loc.type,category:loc.category,lat:loc.lat,lng:loc.lng,updated_at:new Date().toISOString()})
+        });
+        // A newer edit made while this request was in flight stays queued.
+        if(pending[id]?.v===job.v){delete pending[id];saveLocal();}
+      }catch(e){
+        console.error('sync',job.op,id,e);
+        failed.add(id+job.v);
+        if(!e.status)break; // no connection: the rest would fail too
       }
     }
-    setSyncStatus('ok',`Synced · ${locs.length} place${locs.length!==1?'s':''}`);
-  }catch(e){
-    console.error('syncFromCloud',e);
-    setSyncStatus('error','Offline — using local data');
-  }
+    return !Object.keys(pending).length;
+  })().finally(()=>{
+    flushing=null;
+    const left=Object.keys(pending).length;
+    if(!syncing)showSync(left?'error':'ok');
+    if(left)retryTimer=setTimeout(sync,30000);
+  });
+  return flushing;
 }
 
-async function pushAllToCloud(){
-  if(!locs.length)return;
+const sameSpot=(a,b)=>a.name===b.name&&Math.abs(a.lat-b.lat)<.0005&&Math.abs(a.lng-b.lng)<.0005;
+const OLD_SAMPLES=["Senso-ji Temple","Fushimi Inari","Dotonbori","Mt. Fuji","Peace Memorial Park","Arashiyama Bamboo Grove","Shirakawa-go"];
+
+const isSample=l=>l.id<=7&&OLD_SAMPLES[l.id-1]===l.name;
+
+async function sync(){
+  if(syncing)return;
+  syncing=true;showSync('busy');
+  let ok=false;
   try{
-    const rows=locs.map(loc=>(({
-      id:loc.id,name:loc.name,pref:loc.pref||'',
-      type:loc.type||'visited',category:loc.category||'landmark',
-      lat:loc.lat,lng:loc.lng,
-      updated_at:new Date().toISOString()
-    })));
-    const r=await fetch(SB_URL+'/rest/v1/locations',{
-      method:'POST',
-      headers:sbHeaders(),
-      body:JSON.stringify(rows)
-    });
-    if(!r.ok)throw new Error(await r.text());
-    setSyncStatus('ok',`Synced · ${locs.length} place${locs.length!==1?'s':''}`);
-  }catch(e){
-    console.error('pushAllToCloud',e);
-    setSyncStatus('error','Upload failed');
+    await flush();
+    let rows,seq;
+    // Read again if something changed meanwhile, so an old copy never replaces a new edit.
+    do{seq=changeSeq;rows=await (await api('?select=*&order=id.asc')).json();}while(seq!==changeSeq);
+    if(!Array.isArray(rows))throw new Error('Unexpected reply');
+    applyCloud(rows);
+    ok=!Object.keys(pending).length;
+  }catch(e){console.error('sync',e);}
+  finally{
+    syncing=false;showSync(ok?'ok':'error');
+    if(!ok){clearTimeout(retryTimer);retryTimer=setTimeout(sync,30000);}
   }
+  return ok;
 }
 
-// Main save — local + cloud
-function save(){
-  saveLocal();
-  // Don't await — fire and forget with visual feedback
-  setSyncStatus('syncing','Saving…');
-}
-
-// ── Mobile tab switching ─────────────────────────────────────────────
-let currentTab='map';
-function switchTab(tab){
-  if(window.innerWidth>640)return;
-  currentTab=tab;
-  const mapEl=document.getElementById('map-wrap');
-  const panelEl=document.getElementById('panel');
-  const logPanelEl=document.getElementById('log-panel');
-  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
-  document.getElementById('tab-'+tab)?.classList.add('active');
-
-  if(tab==='map'){
-    // Map: show map full screen, hide panel
-    mapEl.classList.remove('tab-hidden');
-    panelEl.classList.remove('tab-active');
-    logPanelEl.classList.remove('mob-active');
-    setTimeout(()=>{if(map)map.invalidateSize();},50);
-  } else if(tab==='log'){
-    // Log: show panel with log, hide map
-    mapEl.classList.add('tab-hidden');
-    panelEl.classList.add('tab-active');
-    logPanelEl.classList.add('mob-active');
+function applyCloud(rows){
+  const cloud=rows.map(({id,name,pref,type,category,lat,lng})=>({id,name,pref,type,category,lat,lng}));
+  const mine=locs.filter(l=>!pending[l.id]);
+  if(firstQueueRun||(!cloud.length&&mine.length)){
+    const only=mine.filter(l=>!cloud.some(c=>sameSpot(c,l)||(c.id===l.id&&c.name===l.name))&&!(isSample(l)&&(cloud.length||mine.every(isSample))));
+    if(only.length){rescue=[...rescue,...only.filter(o=>!rescue.some(r=>sameSpot(r,o)))];if(!writeStore(K_RESCUE,rescue))throw new Error('Storage full');}
+    firstQueueRun=false;
   }
+  const before=JSON.stringify(locs);
+  locs=[...cloud.filter(c=>!pending[c.id]),...locs.filter(l=>pending[l.id]?.op==='save')];
+  saveLocal();showRescue();
+  if(JSON.stringify(locs)!==before){refresh();if(!mapTouched)fitPlaces();}
 }
 
-// Drawer open/close
-function openDrawer(){
-  document.getElementById('drawer').classList.add('open');
-  document.getElementById('drawer-overlay').classList.add('open');
-  // Focus search input
-  setTimeout(()=>document.getElementById('inp-name')?.focus(),350);
+function showRescue(){
+  $('rescue').hidden=!rescue.length;
+  if(!rescue.length)return;
+  const names=rescue.slice(0,3).map(r=>r.name).join(', ')+(rescue.length>3?` and ${rescue.length-3} more`:'');
+  $('rescue-msg').textContent=`${plural(rescue.length,'place')} on this device ${rescue.length===1?'is':'are'} missing from your online list: ${names}. ${rescue.length===1?'It':'They'} may never have uploaded, or may have been deleted on another device.`;
 }
-function closeDrawer(){
-  document.getElementById('drawer').classList.remove('open');
-  document.getElementById('drawer-overlay').classList.remove('open');
-  hideSugg();
+function endRescue(keep){
+  const list=rescue;rescue=[];writeStore(K_RESCUE,rescue);showRescue();
+  if(keep)list.forEach(r=>{const loc={...r,id:newId()};locs.push(loc);queue(loc.id,'save');});
+  refresh();
+  toast(keep?`Kept ${plural(list.length,'place')}`:`Discarded ${plural(list.length,'place')}`,keep?null:()=>{rescue=list;writeStore(K_RESCUE,rescue);showRescue();});
 }
 
-function initMobileLayout(){
-  if(window.innerWidth<=640){
-    // Move the add-section into the drawer on mobile
-    const addSection=document.getElementById('add-section');
-    const mount=document.getElementById('drawer-form-mount');
-    if(addSection&&mount&&!mount.contains(addSection)){
-      mount.appendChild(addSection);
-      // Remove padding from section since drawer handles it
-      addSection.style.padding='0 16px 8px';
-    }
-    document.getElementById('tab-bar').style.display='flex';
-    document.getElementById('fab').style.display='flex';
-    switchTab('map');
-  }
+// ── Toast ─────────────────────────────────────────────
+let toastTimer;
+function toast(msg,undo){
+  clearTimeout(toastTimer);
+  $('toast').hidden=false;$('toast-msg').textContent=msg;
+  $('toast-act').hidden=!undo;
+  $('toast-act').onclick=()=>{$('toast').hidden=true;undo();};
+  toastTimer=setTimeout(()=>{$('toast').hidden=true;},undo?9000:4000);
 }
-window.addEventListener('resize',()=>{
-  if(window.innerWidth>640){
-    // Reset to desktop layout
-    document.getElementById('tab-bar').style.display='none';
-    document.getElementById('map').classList.remove('tab-hidden');
-    document.getElementById('panel').classList.remove('tab-active');
-    document.getElementById('panel').style.display='';
-  } else {
-    document.getElementById('tab-bar').style.display='flex';
-    document.getElementById('fab').style.display='flex';
-    switchTab(currentTab);
+
+// ── Changing places ───────────────────────────────────
+function setType(id,type){
+  const loc=find(id);if(!loc)return;
+  const old=loc.type;loc.type=type;
+  queue(id,'save');refresh(id);
+  toast(type==='visited'?`${loc.name} marked visited`:`${loc.name} moved to wishlist`,()=>{const l=find(id);if(l){l.type=old;queue(id,'save');refresh(id);}});
+}
+function setField(id,key,val){
+  const loc=find(id);if(!loc||!val)return;
+  loc[key]=val;queue(id,'save');refresh(id);
+}
+function removeLoc(id){
+  const i=locs.findIndex(l=>l.id===id);if(i<0)return;
+  const [loc]=locs.splice(i,1);
+  if(selId===id)selId=null;
+  if(editId===id)editId=null;
+  queue(id,'delete');refresh();
+  toast(`Deleted ${loc.name}`,()=>{locs.splice(i,0,loc);queue(id,'save');refresh();});
+}
+
+// ── Place search ──────────────────────────────────────
+let chosen=null,searchTimer=null,searchSeq=0,results=[],activeIdx=-1;
+const inName=$('inp-name');
+
+async function geocode(q){
+  const get=async text=>{
+    const r=await fetch(`https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(text)}&format=json&limit=8&countrycodes=jp&addressdetails=1&accept-language=en`);
+    if(!r.ok)throw new Error('Search '+r.status);
+    return r.json();
+  };
+  let found=await get(q);
+  if(!found.length)found=await get(q+' Japan');
+  const seen=new Set();
+  return found.map(r=>{
+    const parts=r.display_name.split(',').map(s=>s.trim());
+    return {name:r.name||parts[0],lat:+r.lat,lng:+r.lon,pref:extractPref(r.address||{}),detail:parts.slice(1,3).join(', ')};
+  }).filter(r=>{const k=r.name+'|'+r.pref+'|'+r.detail;return !seen.has(k)&&seen.add(k);});
+}
+function extractPref(a){
+  const iso=(a['ISO3166-2-lvl4']||'').match(/^JP-(\d\d)$/);
+  if(iso&&ID2EN[iso[1]])return ID2EN[iso[1]];
+  const state=a.state||a.province||'';
+  const clean=state.replace(/ Prefecture$/i,'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').normalize('NFC').trim();
+  return JP2EN[state]||JP2EN[clean]||Object.keys(PCENTER).find(p=>p.toLowerCase()===clean.toLowerCase())||'';
+}
+function parseCoords(q){
+  const m=q.match(/^\D*?(-?\d{1,3}\.\d+)[,\s]+(-?\d{1,3}\.\d+)\D*$/);
+  if(!m)return null;
+  return {lat:+m[1],lng:+m[2],inJapan:+m[1]>20&&+m[1]<47&&+m[2]>122&&+m[2]<154};
+}
+
+function showSugg(list,note){
+  results=list;activeIdx=-1;
+  $('sugg').innerHTML=list.map((r,i)=>`<button type="button" class="sug" role="option" id="sug-${i}" data-i="${i}" tabindex="-1"><span class="sug-name">${esc(r.name)}</span><span class="sug-detail">${esc([r.pref,r.detail].filter(Boolean).join(' · '))}</span></button>`).join('')+(note?`<p class="no-res">${esc(note)}</p>`:'');
+  $('sugg').hidden=false;inName.setAttribute('aria-expanded','true');
+}
+function hideSugg(){$('sugg').hidden=true;inName.setAttribute('aria-expanded','false');inName.removeAttribute('aria-activedescendant');activeIdx=-1;}
+
+function pickSugg(i){
+  const r=results[i];if(!r)return;
+  chosen=r;hideSugg();showAddError('');
+  $('sel-badge').hidden=false;
+  if(r.custom){
+    inName.value='';$('name-label').textContent='Name this place';inName.placeholder='My favorite ramen spot';inName.focus();
+    $('sb-text').textContent=`${r.lat.toFixed(5)}, ${r.lng.toFixed(5)}`;
+  }else{
+    inName.value=r.name;
+    $('sb-text').textContent=[r.pref,r.detail].filter(Boolean).join(' · ');
+    $('inp-pref').value=r.pref;
   }
+  mapTouched=true;map.setView([r.lat,r.lng],14);
+}
+function dropChosen(){
+  chosen=null;$('sel-badge').hidden=true;$('name-label').textContent='Search for a place';inName.placeholder='Fushimi Inari, Tokyo Tower…';
+}
+function clearForm(){dropChosen();inName.value='';$('inp-pref').value='';hideSugg();showAddError('');}
+function showAddError(msg){$('add-err').hidden=!msg;$('add-err').textContent=msg;}
+
+inName.addEventListener('input',()=>{
+  showAddError('');
+  if(chosen?.custom)return; // typing a name for pasted coordinates
+  if(chosen)dropChosen();
+  const q=inName.value.trim(),seq=++searchSeq;
+  clearTimeout(searchTimer);hideSugg();$('spin').hidden=true;
+  const at=parseCoords(q);
+  if(at){
+    at.inJapan?showSugg([{custom:true,name:'Use these coordinates',lat:at.lat,lng:at.lng,pref:'',detail:'You can name it next'}]):showSugg([],'Those coordinates are outside Japan.');
+    return;
+  }
+  if(q.length<2)return;
+  $('spin').hidden=false;
+  searchTimer=setTimeout(async()=>{
+    let list=[],note='';
+    try{list=await geocode(q);if(!list.length)note='No match. Try another spelling, or paste coordinates from Google Maps, like 35.6762, 139.6503.';}
+    catch(e){note='Search isn’t reachable. Check your connection, or paste coordinates from Google Maps.';}
+    if(seq!==searchSeq)return;
+    $('spin').hidden=true;showSugg(list,note);
+  },600);
 });
+inName.addEventListener('keydown',e=>{
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){
+    if(!results.length||$('sugg').hidden)return;
+    e.preventDefault();
+    activeIdx=(activeIdx+(e.key==='ArrowDown'?1:-1)+results.length)%results.length;
+    $('sugg').querySelectorAll('.sug').forEach((el,i)=>{el.classList.toggle('active',i===activeIdx);if(i===activeIdx)el.scrollIntoView({block:'nearest'});});
+    inName.setAttribute('aria-activedescendant','sug-'+activeIdx);
+  }else if(e.key==='Enter'){e.preventDefault();if(!$('sugg').hidden&&results.length)pickSugg(Math.max(activeIdx,0));}
+  else if(e.key==='Escape'&&!$('sugg').hidden){e.stopPropagation();hideSugg();}
+});
+$('sugg').addEventListener('click',e=>{const b=e.target.closest('.sug');if(b)pickSugg(+b.dataset.i);});
+document.addEventListener('click',e=>{if(!$('search-wrap').contains(e.target))hideSugg();});
+$('clr-sel').onclick=()=>{clearForm();inName.focus();};
 
-// ── MINI-MAP ─────────────────────────────────────────
+function addPlace(){
+  const name=chosen?(chosen.custom?inName.value.trim():chosen.name):'';
+  const pref=$('inp-pref').value||chosen?.pref;
+  if(!chosen)return showAddError('Search for a place and pick it from the results.');
+  if(!name)return showAddError('Give this place a name.');
+  if(!pref)return showAddError('Choose a prefecture.');
+  const loc={id:newId(),name,pref,
+    type:document.querySelector('#type-picker [aria-pressed=true]').dataset.type,
+    category:document.querySelector('#cat-picker [aria-pressed=true]').dataset.cat,
+    lat:chosen.lat,lng:chosen.lng};
+  locs.push(loc);clearForm();closeDrawer();
+  if(!isShown(loc))clearFilters();
+  queue(loc.id,'save');refresh();showOnMap(loc.id);
+  toast(`Added ${loc.name}`);
+}
+
+// ── Map ───────────────────────────────────────────────
+function makeIcon(loc){
+  const sel=loc.id===selId;
+  return L.divIcon({
+    html:`<svg class="pin${sel?' on':''}" xmlns="http://www.w3.org/2000/svg" width="${sel?60:40}" height="${sel?72:48}" viewBox="0 0 20 24"><path fill="#fff" d="M3 0H17V1H19V3H20V15H19V17H17V18H13V20H12V22H11V23H9V22H8V20H7V18H3V17H1V15H0V3H1V1H3Z"/><path fill="${loc.type==='visited'?'#4ade80':'#fcd34d'}" d="M3 1H17V3H19V15H17V17H12V19H11V21H9V19H8V17H3V15H1V3H3Z"/><path fill="#081350" transform="translate(4 3)" d="${spritePath(kind(loc))}"/></svg>`,
+    iconSize:sel?[60,72]:[40,48],iconAnchor:sel?[30,69]:[20,46],popupAnchor:[0,sel?-72:-48],className:''
+  });
+}
+function clusterIcon(c){
+  const kids=c.getAllChildMarkers(),v=kids.filter(m=>m.options.visited).length,w=kids.length<10?36:kids.length<100?46:62,share=v/kids.length*100;
+  return L.divIcon({html:`<div class="cluster"><b>${kids.length}</b><i style="background:linear-gradient(90deg,var(--green) ${share}%,var(--yellow) 0)"></i></div>`,iconSize:[w,38],className:''});
+}
+function popupFor(id){
+  const loc=find(id),el=document.createElement('div');
+  if(!loc)return el;
+  el.innerHTML=`<div class="pop-name">${esc(loc.name)}</div><div class="pop-sub">${esc(loc.pref)} · ${catOf(loc).label}</div>
+    <div class="pop-acts">${statusButton(loc)}<button class="st-btn plain" data-act="edit-map" data-id="${id}">Edit</button></div>`;
+  el.addEventListener('click',onAction);
+  L.DomEvent.disableClickPropagation(el); // otherwise the map treats the tap as its own and closes the popup
+  return el;
+}
+function isShown(l){
+  const q=query.toLowerCase();
+  return (statusF==='all'||l.type===statusF)&&(catF==='all'||(l.category||'landmark')===catF)&&(!q||l.name.toLowerCase().includes(q)||(l.pref||'').toLowerCase().includes(q));
+}
+function drawPins(){
+  if(!map)return;
+  pins.clearLayers();markers={};
+  const list=[];
+  for(const loc of locs){
+    if(!Number.isFinite(loc.lat)||!Number.isFinite(loc.lng)||!isShown(loc))continue;
+    const m=L.marker([loc.lat,loc.lng],{icon:makeIcon(loc),visited:loc.type==='visited',title:loc.name,alt:`${loc.name}, ${loc.type}`});
+    m.bindPopup(()=>popupFor(loc.id),PHONE.matches?{autoPanPaddingTopLeft:[16,120],autoPanPaddingBottomRight:[16,190]}:{autoPanPaddingTopLeft:[20,110],autoPanPaddingBottomRight:[410,80]});
+    m.on('click',()=>select(loc.id));
+    markers[loc.id]=m;list.push(m);
+  }
+  pins.addLayers?pins.addLayers(list):list.forEach(m=>pins.addLayer(m));
+}
+function redrawPin(id){
+  const m=markers[id],loc=find(id);if(!m||!loc)return;
+  m.options.visited=loc.type==='visited';
+  m.setIcon(makeIcon(loc));pins.refreshClusters?.(m);
+  if(m.isPopupOpen())m.getPopup().update();
+}
+function select(id){
+  const old=selId;selId=id;
+  if(old!==id)redrawPin(old);
+  redrawPin(id);drawList();
+}
+function showOnMap(id){
+  const loc=find(id);if(!loc)return;
+  if(!markers[id]){clearFilters();if(!markers[id])return;}
+  switchTab('map');select(id);mapTouched=true;map.closePopup();
+  const open=()=>{
+    if(selId!==id||!markers[id])return;
+    const pop=()=>markers[id]?.openPopup();
+    pins.zoomToShowLayer?pins.zoomToShowLayer(markers[id],pop):pop();
+  };
+  const at=L.latLng(loc.lat,loc.lng);
+  if(map.getZoom()>=14&&map.getCenter().distanceTo(at)<2)return open();
+  map.once('moveend',open);
+  map.flyTo(at,Math.max(map.getZoom(),14),{animate:!CALM.matches,duration:.7});
+}
+function fitPlaces(){
+  const at=Object.values(markers).map(m=>m.getLatLng());
+  if(at.length)map.fitBounds(L.latLngBounds(at),PHONE.matches?{paddingTopLeft:[36,innerHeight>500?160:55],paddingBottomRight:[36,innerHeight>500?190:90],maxZoom:13,animate:false}:{paddingTopLeft:[40,120],paddingBottomRight:[430,60],maxZoom:13,animate:false});
+}
+function flyToPref(name){
+  const c=PCENTER[name];if(!c)return;
+  switchTab('map');mapTouched=true;map.flyTo(c,9,{animate:!CALM.matches,duration:.7});
+}
+function drawShading(){
+  if(prefLayer){map.removeLayer(prefLayer);prefLayer=null;}
+  if(!geo||map.getZoom()>=11)return; // shading is for the overview; up close it hides the streets
+  prefLayer=L.geoJSON(geo,{
+    interactive:false,renderer:shadeRenderer,
+    filter:f=>!!statusOf(resolveGeoName(f.properties)),
+    style:f=>statusOf(resolveGeoName(f.properties))==='visited'
+      ?{fillColor:'#22c55e',fillOpacity:.3,color:'#15803d',weight:1.5}
+      :{fillColor:'#fbbf24',fillOpacity:.3,color:'#b45309',weight:1.5}
+  }).addTo(map);
+}
+let shadeRenderer,shadeKey='';
+function refreshShading(){
+  if(vector){
+    if(prefLayer){map.removeLayer(prefLayer);prefLayer=null;}
+    const src=vector.getSource?.('prefs'),key=geo?Object.keys(PCENTER).map(p=>statusOf(p)||'-').join():'';
+    if(!src||!geo||key===shadeKey)return;
+    shadeKey=key;
+    src.setData({type:'FeatureCollection',features:geo.features.map(f=>{
+      const s=statusOf(resolveGeoName(f.properties));
+      return {type:'Feature',geometry:f.geometry,properties:s?{status:s}:{}};
+    })});
+    return;
+  }
+  const key=geo?Object.keys(PCENTER).map(p=>statusOf(p)||'-').join():'';
+  if(key!==shadeKey){shadeKey=key;drawShading();}
+  else if(geo&&!!prefLayer!==(map.getZoom()<11))drawShading();
+}
+async function loadShading(){
+  try{
+    const r=await fetch('https://cdn.jsdelivr.net/gh/dataofjapan/land@9d753ba27254210900cb22645a55397670ba8205/japan.topojson');
+    if(!r.ok)throw new Error(r.status);
+    const topo=await r.json();
+    geo=topojson.feature(topo,topo.objects.japan);refreshShading();
+    map.attributionControl.addAttribution('Global Map Japan');
+  }catch(e){console.warn('Prefecture shading unavailable',e);}
+}
+function toggleRail(){
+  if(railLayer){map.removeLayer(railLayer);railLayer=null;}
+  else railLayer=L.tileLayer('https://tiles.openrailwaymap.org/standard/{z}/{x}/{y}.png',{maxZoom:18,minZoom:5,opacity:.85,zIndex:440,bounds:JAPAN,attribution:'Rail: <a href="https://www.openrailwaymap.org">OpenRailwayMap</a>'}).addTo(map);
+  $('btn-rail').setAttribute('aria-pressed',String(!!railLayer));
+}
+
+// ── Basemap ───────────────────────────────────────────
+// Vector map drawn in the app's own blues. Falls back to standard OpenStreetMap tiles.
+// Zoom numbers in here are MapLibre's, which are one lower than Leaflet's.
+const LAND='#2f55e4',SEA='#0f2894';
+// Rough outline around Japan, used to label only Japan and not its neighbours.
+const JAPAN_AREA={type:'Polygon',coordinates:[[[122.5,23.8],[143,23.8],[146.6,43],[146,45.9],[141,45.9],[138.5,42],[136,38.5],[132.5,36.6],[130.6,35.1],[129.9,34.9],[129,34.75],[128.3,34],[127.5,31.5],[125.5,27.5],[122.5,25.2],[122.5,23.8]]]};
+function mapStyle(){
+  const z=(...stops)=>['interpolate',['linear'],['zoom'],...stops];
+  const line=(id,filter,color,width,extra={})=>({id,type:'line',source:'omt','source-layer':'transportation',filter,layout:{'line-cap':'square','line-join':'miter'},paint:{'line-color':color,'line-width':width,...extra.paint},...(extra.minzoom?{minzoom:extra.minzoom}:{})});
+  const cls=(...c)=>['in',['get','class'],['literal',c]];
+  return {
+    version:8,
+    sources:{omt:{type:'vector',url:'https://tiles.openfreemap.org/planet'},prefs:{type:'geojson',data:{type:'FeatureCollection',features:[]}}},
+    layers:[
+      {id:'land',type:'background',paint:{'background-color':z(6,'#1732a8',9,LAND)}},
+      {id:'japan',type:'fill',source:'prefs',paint:{'fill-color':LAND}},
+      {id:'green',type:'fill',source:'omt','source-layer':'park',minzoom:8,paint:{'fill-color':'#2a63d8','fill-opacity':.7}},
+      {id:'parks',type:'fill',source:'omt','source-layer':'landcover',minzoom:9,filter:cls('wood','grass'),paint:{'fill-color':'#2a63d8','fill-opacity':z(9,0,11,.8)}},
+      {id:'shade',type:'fill',source:'prefs',filter:['has','status'],paint:{'fill-color':['match',['get','status'],'visited','#4ade80','#fcd34d'],'fill-opacity':z(4.5,1,7,.5,10,0)}},
+      {id:'pref-lines',type:'line',source:'prefs',paint:{'line-color':SEA,'line-width':z(4,.6,8,1.6),'line-opacity':.7}},
+      {id:'water',type:'fill',source:'omt','source-layer':'water',filter:['!=',['get','brunnel'],'tunnel'],paint:{'fill-color':SEA}},
+      {id:'rivers',type:'line',source:'omt','source-layer':'waterway',minzoom:9,paint:{'line-color':SEA,'line-width':z(9,.6,14,2.5)}},
+      {id:'buildings',type:'fill',source:'omt','source-layer':'building',minzoom:13.5,paint:{'fill-color':'#3a5fe9','fill-opacity':z(13.5,0,14.5,.8)}},
+      line('minor',cls('minor'),'#4767ec',z(13,1,15,3,17,9),{minzoom:13}),
+      line('mid',cls('secondary','tertiary'),'#5f7df2',z(9,.5,14,4,17,12),{minzoom:9}),
+      line('major',cls('trunk','primary'),'#7690f7',z(7,.5,14,5,17,15),{minzoom:7}),
+      line('motorway',cls('motorway'),'#a9bafd',z(6,.6,14,5.5,17,16),{minzoom:6}),
+      line('rail',cls('rail','transit'),'#081350',z(9,1.5,14,3,17,6),{minzoom:9}),
+    ]
+  };
+}
+// ── Place names ───────────────────────────────────────
+// The map itself is drawn in big pixels, too coarse for text, so names are placed on top in the pixel font.
+const inJapan=([x,y])=>{
+  const ring=JAPAN_AREA.coordinates[0];let inside=false;
+  for(let i=0,j=ring.length-1;i<ring.length;j=i++){
+    const [xi,yi]=ring[i],[xj,yj]=ring[j];
+    if((yi>y)!==(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)inside=!inside;
+  }
+  return inside;
+};
+const NAMES=[ // source layer, classes, from zoom, to zoom, style
+  ['place',['city'],0,15,''],
+  ['poi',['railway'],13.5,99,''],
+  ['place',['town','village'],9.5,15,'minor'],
+  ['place',['suburb','quarter'],12,16,'minor'],
+  ['poi',['attraction','museum','castle','park','zoo','aquarium','stadium'],15,99,'minor']
+];
+function drawNames(){
+  const pane=map.getPane('names');
+  if(!vector){pane.replaceChildren();return;}
+  const zoom=map.getZoom(),size=map.getSize(),taken=[],box=map.getContainer().getBoundingClientRect(),seen=new Set(),out=document.createDocumentFragment();
+  document.querySelectorAll('.cluster').forEach(el=>{const r=el.getBoundingClientRect();taken.push({x:r.left-box.left+r.width/2,y:r.top-box.top+r.height/2,w:r.width/2,h:r.height/2+4});});
+  const groups=taken.length;
+  for(const [layer,classes,from,to,style] of NAMES){
+    if(zoom<from||zoom>=to)continue;
+    const found=vector.querySourceFeatures('omt',{sourceLayer:layer,filter:['in',['get','class'],['literal',classes]]})
+      .filter(f=>f.geometry.type==='Point').sort((a,b)=>(a.properties.rank??99)-(b.properties.rank??99));
+    for(const f of found){
+      const p=f.properties,at=f.geometry.coordinates;
+      let name=p['name:en']||p['name:latin']||p.name;
+      name=name&&name.normalize('NFC');
+      if(!name||name.length>28||!inJapan(at))continue;
+      const ja=p['name:nonlatin'];
+      if(layer==='poi'&&classes[0]==='railway'&&ja&&ja!==name)name+='\n'+ja;
+      const c=map.latLngToContainerPoint([at[1],at[0]]);
+      if(c.x<-40||c.y<-20||c.x>size.x+40||c.y>size.y+20)continue;
+      const id=name+Math.round(at[0]*50)+Math.round(at[1]*50);
+      if(seen.has(id))continue;
+      const lines=name.split('\n'),w=Math.max(...lines.map(l=>[...l].reduce((n,ch)=>n+(ch>'\u2e80'?16:8),0)))/2+9,h=lines.length*8.5+6;
+      if(taken.some(t=>Math.abs(t.x-c.x)<t.w+w&&Math.abs(t.y-c.y)<t.h+h))continue;
+      seen.add(id);taken.push({x:c.x,y:c.y,w,h});
+      const el=document.createElement('div'),l=map.latLngToLayerPoint([at[1],at[0]]);
+      el.className='place-name '+style;el.textContent=name;el.style.left=l.x+'px';el.style.top=l.y+'px';
+      out.append(el);
+      if(taken.length-groups>=45)break;
+    }
+  }
+  pane.replaceChildren(out);pane.classList.remove('off');
+}
+
+let vector=null,vectorCredit='';
+function osmTiles(){L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,attribution:'© <a href="https://openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(map);}
+function addBasemap(){
+  try{
+    const c=document.createElement('canvas');
+    if(!window.maplibregl||!L.maplibreGL||!(c.getContext('webgl2')||c.getContext('webgl')))throw new Error('Vector maps not supported here');
+    const layer=L.maplibreGL({style:mapStyle(),attributionControl:false,pixelRatio:1/3}).addTo(map);
+    vector=layer.getMaplibreMap();
+    let ready=false;
+    vector.on('style.load',()=>{shadeKey='';refreshShading();});
+    vector.on('idle',drawNames);
+    vector.on('sourcedata',e=>{if(e.sourceId==='omt'&&e.isSourceLoaded)ready=true;});
+    vector.on('error',e=>{
+      console.warn('Map',e.error);
+      // Online but the map service won't answer: use the standard tiles instead.
+      if(ready||!vector||e.sourceId!=='omt'||!navigator.onLine)return;
+      vector=null;setTimeout(()=>{map.removeLayer(layer);map.attributionControl.removeAttribution(vectorCredit);osmTiles();drawNames();shadeKey='';refreshShading();});
+    });
+    map.attributionControl.addAttribution(vectorCredit='<a href="https://openfreemap.org">OpenFreeMap</a> © <a href="https://openmaptiles.org">OpenMapTiles</a> © <a href="https://openstreetmap.org/copyright">OpenStreetMap</a>');
+  }catch(e){console.warn(e);vector=null;osmTiles();}
+}
+
+// ── Log ───────────────────────────────────────────────
+function statusButton(loc){
+  return loc.type==='visited'
+    ?`<button class="st-btn visited" data-act="type" data-to="wishlist" data-id="${loc.id}" aria-label="${esc(loc.name)}: visited. Move to wishlist">${px('check')}Visited</button>`
+    :`<button class="st-btn wishlist" data-act="type" data-to="visited" data-id="${loc.id}" aria-label="Mark ${esc(loc.name)} visited">Mark visited</button>`;
+}
+function rowHtml(loc,showPref){
+  const c=catOf(loc),editing=loc.id===editId,id=loc.id;
+  return `<div class="loc-row${id===selId?' sel':''}" id="row-${id}"><div class="loc-line">
+    <button class="loc-main" data-act="show" data-id="${id}" aria-label="Show ${esc(loc.name)} on the map"><span class="loc-icon${loc.type==='visited'?'':' w'}">${px(kind(loc))}</span><span style="min-width:0"><span class="loc-name">${esc(loc.name)}</span><span class="loc-sub">${showPref?esc(loc.pref)+' · ':''}${c.label}</span></span></button>
+    ${statusButton(loc)}
+    <button class="icon-btn" data-act="edit" data-id="${id}" aria-expanded="${editing}" aria-label="Edit ${esc(loc.name)}">${px('more')}</button>
+  </div>${editing?`<div class="loc-edit">
+    <div><label class="fl" for="ed-pref">Prefecture</label><select class="field" id="ed-pref" data-field="pref" data-id="${id}">${PCENTER[loc.pref]?'':`<option value="">Choose…</option>`}${Object.keys(PCENTER).sort().map(p=>`<option${p===loc.pref?' selected':''}>${p}</option>`).join('')}</select></div>
+    <div><label class="fl" for="ed-cat">Category</label><select class="field" id="ed-cat" data-field="category" data-id="${id}">${Object.keys(CAT).map(k=>`<option value="${k}"${CAT[k]===c?' selected':''}>${CAT[k].label}</option>`).join('')}</select></div>
+    <button class="del-btn" data-act="delete" data-id="${id}">Delete place</button></div>`:''}</div>`;
+}
+const filtering=()=>!!query||statusF!=='all'||catF!=='all';
+let shownGroups=[];
+
+function drawList(){
+  // Keep keyboard focus on the same control after a redraw.
+  const f=document.activeElement,keep=$('loc-list').contains(f)?(f.id?'#'+f.id:`[data-act="${f.dataset.act}"]`+(f.dataset.id?`[data-id="${f.dataset.id}"]`:`[data-g="${CSS.escape(f.dataset.g||'')}"]`)):null;
+  const list=locs.filter(isShown),dir=sortRev?-1:1;
+  const byName=(a,b)=>a.name.localeCompare(b.name);
+  $('list-count').textContent=filtering()?`${list.length} of ${plural(locs.length,'place')}`:plural(locs.length,'place');
+  shownGroups=[];
+  let html;
+  if(!list.length){
+    html=locs.length?`<div class="empty">No places match.<button class="text-btn" data-act="clear">Clear search and filters</button></div>`:`<div class="empty">No places yet. Search for somewhere you’ve been, or want to go, to add it.</div>`;
+  }else if(sortKey==='added'||sortKey==='name'){
+    list.sort((a,b)=>(sortKey==='added'?b.id-a.id:byName(a,b))*dir);
+    html=list.map(l=>rowHtml(l,true)).join('');
+  }else{
+    const groups={};
+    list.forEach(l=>{const g=sortKey==='pref'?l.pref||'Unknown':catOf(l).label;(groups[g]=groups[g]||[]).push(l);});
+    shownGroups=Object.keys(groups).sort((a,b)=>a.localeCompare(b)*dir);
+    html=shownGroups.map(g=>{
+      const items=groups[g].sort(byName),v=items.filter(l=>l.type==='visited').length,w=items.length-v;
+      const open=!!query||!collapsed.has(g);
+      return `<section><button class="grp-head" data-act="group" data-g="${esc(g)}" aria-expanded="${open}">${px('chev','chev')}<span class="grp-name">${esc(g)}</span>${v?`<span class="grp-n" title="Visited" aria-label="${v} visited">${v}</span>`:''}${w?`<span class="grp-n w" title="Wishlist" aria-label="${w} wishlist">${w}</span>`:''}</button>${open?items.map(l=>rowHtml(l,sortKey!=='pref')).join(''):''}</section>`;
+    }).join('');
+  }
+  $('loc-list').innerHTML=html;
+  $('toggle-all').hidden=!shownGroups.length||!!query;
+  $('toggle-all').textContent=shownGroups.some(g=>!collapsed.has(g))?'Collapse all':'Expand all';
+  if(keep)$('loc-list').querySelector(keep)?.focus({preventScroll:true});
+}
+
+function onAction(e){
+  const b=e.target.closest('[data-act]');if(!b)return;
+  const id=+b.dataset.id;
+  switch(b.dataset.act){
+    case 'show':showOnMap(id);break;
+    case 'type':setType(id,b.dataset.to);break;
+    case 'delete':removeLoc(id);break;
+    case 'clear':clearFilters();break;
+    case 'edit':editId=editId===id?null:id;drawList();$('row-'+id)?.scrollIntoView({block:'nearest'});break;
+    case 'edit-map':{
+      const loc=find(id);if(!loc)return;
+      editId=id;collapsed.delete(sortKey==='cat'?catOf(loc).label:loc.pref||'Unknown');
+      switchTab('log');drawList();
+      const row=$('row-'+id);row?.scrollIntoView({block:'center'});row?.querySelector('select')?.focus({preventScroll:true});break;
+    }
+    case 'group':{const g=b.dataset.g;collapsed.has(g)?collapsed.delete(g):collapsed.add(g);writeStore(K_COLLAPSED,[...collapsed]);drawList();break;}
+  }
+}
+$('loc-list').addEventListener('click',onAction);
+$('loc-list').addEventListener('change',e=>{const s=e.target.closest('[data-field]');if(s)setField(+s.dataset.id,s.dataset.field,s.value);});
+
+function applyFilters(){
+  press($('status-filter').querySelectorAll('button'),b=>b.dataset.f===statusF);
+  $('cat-filter').value=catF;
+  drawPins();drawList();
+  $('loc-scroll').scrollTop=0;
+  $('map-filter').hidden=!filtering();
+  $('map-filter').textContent=`Showing ${Object.keys(markers).length} of ${locs.length} · Clear`;
+}
+function clearFilters(){query='';statusF=catF='all';$('log-q').value='';applyFilters();}
+
+function drawStats(){
+  const v=locs.filter(l=>l.type==='visited').length,w=locs.length-v;
+  const all=Object.keys(PCENTER).map(statusOf),pv=all.filter(s=>s==='visited').length,pw=all.filter(s=>s==='wishlist').length;
+  $('subtitle').textContent=locs.length?`${v} visited · ${w} wishlist`:'Add your first place';
+  $('pref-bar').innerHTML=[...all].sort((a,b)=>(a==='visited'?0:a?1:2)-(b==='visited'?0:b?1:2)).map(s=>`<i class="${s?s[0]:''}"></i>`).join('');
+  $('overview-msg').textContent=`${pv} of 47 prefectures visited`;
+}
+
+// Redraw everything that depends on the places. With an id, only that pin changes.
+function refresh(id){
+  if(id&&markers[id]&&isShown(find(id)))redrawPin(id);else drawPins();
+  drawList();drawStats();drawMini();refreshShading();
+  if(filtering())$('map-filter').textContent=`Showing ${Object.keys(markers).length} of ${locs.length} · Clear`;
+}
+
+// ── Phone tabs and drawer ─────────────────────────────
+function switchTab(tab){
+  $('app').classList.toggle('on-log',tab==='log');
+  press([$('tab-map'),$('tab-log')],b=>b.id==='tab-'+tab);
+}
+function openDrawer(){$('toast').hidden=true;document.body.classList.add('adding');$('app').inert=true;inName.focus({preventScroll:true});}
+function closeDrawer(){
+  if(!document.body.classList.contains('adding'))return;
+  document.body.classList.remove('adding');$('app').inert=false;hideSugg();$('tab-add').focus({preventScroll:true});
+}
+function placeForm(){
+  closeDrawer();
+  $(PHONE.matches?'drawer-body':'add-home').appendChild($('add-section'));
+  map?.invalidateSize();
+}
+
+// ── Mini-map ──────────────────────────────────────────
 // Prefecture polygons scaled to fit viewBox="0 0 280 340"
 // Coordinates: [x, y] in SVG space
 // Japan bounding box: lng 128.3–145.8, lat 26.0–45.5
@@ -1511,101 +1131,72 @@ const MM_PREFS=[
   ["Gifu",[[136.5,35.7],[137.2,35.9],[137.5,35.7],[137.5,35.3],[137.2,35.0],[136.8,35.0],[136.5,35.3],[136.5,35.7]]]
 ];
 
-function renderMiniMap(){
-  const g=document.getElementById('mm-prefs');
-  if(!g)return;
-  g.innerHTML='';
-  MM_PREFS.forEach(([name,coords])=>{
-    const s=status(name);
-    let fill,opacity;
-    if(s==='visited'){fill='#4ade80';opacity=0.85;}
-    else if(s==='wishlist'){fill='#fcd34d';opacity=0.75;}
-    else{fill='rgba(255,255,255,0.12)';opacity=1;}
-    const poly=document.createElementNS('http://www.w3.org/2000/svg','polygon');
-    poly.setAttribute('points',mmPts(coords));
-    poly.setAttribute('fill',fill);
-    poly.setAttribute('fill-opacity',opacity);
-    poly.setAttribute('class','mp');
-    poly.setAttribute('data-name',name);
-    poly.addEventListener('mouseenter',e=>{
-      const tt=document.getElementById('minimap-tooltip');
-      const cnt=locs.filter(l=>l.pref===name).length;
-      tt.textContent=name+(cnt?` · ${cnt} place${cnt>1?'s':''}`:'')+(!s?' · not visited':'');
-      tt.style.display='block';
-      tt.style.left=(e.clientX+12)+'px';
-      tt.style.top=(e.clientY-28)+'px';
-    });
-    poly.addEventListener('mousemove',e=>{
-      const tt=document.getElementById('minimap-tooltip');
-      tt.style.left=(e.clientX+12)+'px';
-      tt.style.top=(e.clientY-28)+'px';
-    });
-    poly.addEventListener('mouseleave',()=>{
-      document.getElementById('minimap-tooltip').style.display='none';
-    });
-    poly.addEventListener('click',()=>{
-      // Fly main map to this prefecture
-      const c=PCENTER[name];
-      if(c)map.flyTo(c,9,{duration:0.7});
-    });
-    // Touch support
-    poly.addEventListener('touchend',e=>{
-      e.preventDefault();
-      document.getElementById('minimap-tooltip').style.display='none';
-      const c=PCENTER[name];
-      if(c)map.flyTo(c,9,{duration:0.7});
-    });
-    g.appendChild(poly);
-  });
+// Okinawa is drawn closer in, as on most maps of Japan, so the rest can be larger.
+function drawMini(){
+  $('mm-prefs').innerHTML=MM_PREFS.map(([name,coords])=>{
+    const s=statusOf(name);
+    return `<polygon class="mp" data-name="${name}" points="${mmPts(name==='Okinawa'?coords.map(([x,y])=>[x+3.2,y+3.4]):coords)}" fill="${s==='visited'?'#4ade80':s==='wishlist'?'#fcd34d':'#2f55e4'}"/>`;
+  }).join('');
 }
-
-window.addEventListener('load',async()=>{
-  // Japan bounding box with padding
-  // Tight bounds: shows all Japan landmass including Okinawa & Hokkaido
-  const JAPAN_BOUNDS = L.latLngBounds(
-    L.latLng(24.0, 122.5),  // SW: just below Okinawa
-    L.latLng(46.0, 146.5)   // NE: Hokkaido + small buffer
-  );
-  map=L.map('map',{
-    center:[36.5,136.0],
-    zoom:5,
-    minZoom:5,
-    maxZoom:18,
-    zoomControl:true,
-    maxBounds: JAPAN_BOUNDS,
-    maxBoundsViscosity:1.0
-  });
-  // Fit to Japan on first load, then lock minZoom to that level
-  map.fitBounds(JAPAN_BOUNDS,{padding:[10,10]});
-  map.options.minZoom=map.getZoom();
-  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{
-    maxZoom:18,
-    minZoom:5,
-    attribution:'© <a href="https://openstreetmap.org">OpenStreetMap</a>',
-    bounds: L.latLngBounds(L.latLng(24.0,122.5), L.latLng(46.0,146.5))
-  }).addTo(map);
-
-  // Populate prefecture dropdown
-  const prefSel=document.getElementById('inp-pref');
-  Object.keys(PCENTER).sort().forEach(n=>{
-    const o=document.createElement('option');o.value=n;o.textContent=n;prefSel.appendChild(o);
-  });
-  drawList();updateStats();renderMiniMap();
-  initMobileLayout();
-  // Sync from Supabase
-  syncFromCloud();
-
-  // Load prefecture GeoJSON
-  for(const url of ['https://unpkg.com/japan-geojson@1.0.0/japan.geo.json','https://cdn.jsdelivr.net/npm/japan-geojson@1.0.0/japan.geo.json']){
-    try{
-      const r=await fetch(url);
-      if(!r.ok)continue;
-      const data=await r.json();
-      if(data?.features?.length){window._geo=data;renderPrefs(data);renderMarkers();return;}
-    }catch(e){}
-  }
-  renderMarkers();
+$('mm-prefs').addEventListener('click',e=>{const n=e.target.dataset?.name;if(n)flyToPref(n);});
+$('mm-prefs').addEventListener('pointermove',e=>{
+  const n=e.target.dataset?.name,tt=$('minimap-tooltip');
+  if(!n||e.pointerType!=='mouse')return;
+  const c=locs.filter(l=>l.pref===n).length;
+  tt.textContent=n+(c?` · ${plural(c,'place')}`:'');tt.hidden=false;
+  tt.style.left=Math.min(e.clientX+12,innerWidth-tt.offsetWidth-8)+'px';tt.style.top=(e.clientY-34)+'px';
 });
+$('mm-prefs').addEventListener('pointerleave',()=>{$('minimap-tooltip').hidden=true;});
+
+// ── Controls ──────────────────────────────────────────
+Object.keys(PCENTER).sort().forEach(n=>$('inp-pref').add(new Option(n,n)));
+Object.entries(CAT).forEach(([k,c])=>$('cat-filter').add(new Option(c.label,k)));
+$('cat-picker').innerHTML=Object.entries(CAT).map(([k,c],i)=>`<button type="button" class="cat-btn" data-cat="${k}" aria-pressed="${!i}">${px(k)}${c.label}</button>`).join('');
+for(const id of ['cat-picker','type-picker'])$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(b)press($(id).querySelectorAll('button'),x=>x===b);});
+$('add-btn').onclick=addPlace;
+$('status-filter').addEventListener('click',e=>{const b=e.target.closest('button');if(b){statusF=b.dataset.f;applyFilters();}});
+$('cat-filter').onchange=e=>{catF=e.target.value;applyFilters();};
+$('log-q').addEventListener('input',e=>{query=e.target.value.trim();applyFilters();});
+$('sort-by').onchange=e=>{sortKey=e.target.value;drawList();$('loc-scroll').scrollTop=0;};
+$('sort-dir').onclick=()=>{sortRev=!sortRev;$('sort-dir').classList.toggle('rev',sortRev);$('sort-dir').setAttribute('aria-pressed',String(sortRev));drawList();};
+$('toggle-all').onclick=()=>{const close=shownGroups.some(g=>!collapsed.has(g));shownGroups.forEach(g=>close?collapsed.add(g):collapsed.delete(g));writeStore(K_COLLAPSED,[...collapsed]);drawList();};
+$('map-filter').onclick=clearFilters;
+$('btn-fit').onclick=()=>{map.closePopup();fitPlaces();};
+$('btn-rail').onclick=toggleRail;
+$('btn-in').onclick=()=>map.zoomIn();
+$('btn-out').onclick=()=>map.zoomOut();
+$('tab-map').onclick=()=>switchTab('map');
+$('tab-log').onclick=()=>switchTab('log');
+$('tab-add').onclick=openDrawer;
+$('drawer-close').onclick=$('drawer-overlay').onclick=closeDrawer;
+$('rescue-keep').onclick=()=>endRescue(true);
+$('rescue-drop').onclick=()=>endRescue(false);
+$('sync').onclick=async()=>{
+  const ok=await sync(),n=Object.keys(pending).length;
+  if(ok===undefined)return;
+  toast(ok?`All ${plural(locs.length,'place')} synced`:!storageOk?'This device is out of storage. Keep this page open until it syncs.':n?`${plural(n,'change')} saved on this device. Will keep trying to upload.`:'Can’t reach your online list. Showing the copy on this device.');
+};
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeDrawer();});
+PHONE.addEventListener('change',placeForm);
+addEventListener('online',sync);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')sync();});
+
+// ── Start ─────────────────────────────────────────────
+const JAPAN=L.latLngBounds([24.0,122.5],[46.0,146.5]);
+map=L.map('map',{zoomControl:false,zoomSnap:.5,minZoom:4,maxZoom:18,maxBounds:JAPAN.pad(.5),maxBoundsViscosity:1});
+map.fitBounds(JAPAN,{animate:false});
+map.on('zoomend',refreshShading);
+shadeRenderer=L.canvas({padding:.3});
+map.createPane('names').style.zIndex=420;
+map.on('zoomstart',()=>map.getPane('names').classList.add('off'));
+addBasemap();
+map.attributionControl.setPrefix(false);
+pins=(L.markerClusterGroup?L.markerClusterGroup({iconCreateFunction:clusterIcon,maxClusterRadius:64,disableClusteringAtZoom:17,showCoverageOnHover:false,animate:!CALM.matches}):L.layerGroup()).addTo(map);
+$('map').addEventListener('pointerdown',()=>{mapTouched=true;});
+$('overview').open=!PHONE.matches&&innerHeight>=1000;
+new ResizeObserver(()=>map.invalidateSize()).observe($('map'));
+placeForm();refresh();showRescue();fitPlaces();
+loadShading();sync();
 </script>
 </body>
 </html>

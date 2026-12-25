@@ -2,7 +2,7 @@
   "name": "Japan Travel Log",
   "short_name": "Japan Log",
   "description": "Track places you've visited and want to visit across Japan",
-  "start_url": "/",
+  "start_url": "./",
   "display": "standalone",
   "background_color": "#1230b0",
   "theme_color": "#1a3fd4",
