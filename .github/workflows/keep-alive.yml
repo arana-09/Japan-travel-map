@@ -11,6 +11,8 @@ jobs:
     steps:
       - name: Ping Supabase
         run: |
-          curl -X GET "${{ secrets.SUPABASE_URL }}/rest/v1/${{ secrets.SUPABASE_TABLE }}?select=*&limit=1" \
+          # --fail-with-body makes the job fail when Supabase returns an error
+          curl --silent --show-error --fail-with-body --max-time 30 --retry 3 \
+            "https://idjeaslzszqperkkqpay.supabase.co/rest/v1/locations?select=id&limit=1" \
             -H "apikey: ${{ secrets.SUPABASE_ANON_KEY }}" \
             -H "Authorization: Bearer ${{ secrets.SUPABASE_ANON_KEY }}"
