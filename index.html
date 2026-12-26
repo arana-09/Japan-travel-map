@@ -308,6 +308,15 @@ input[type=search]::-webkit-search-cancel-button{filter:brightness(0) invert(1)}
 @media (max-height:500px) and (pointer:coarse),(max-height:500px) and (max-width:700px){
   .pop{display:grid;grid-template-columns:auto 1fr;column-gap:12px}.pop-name,.pop-sub{grid-column:1/-1}#map .leaflet-popup-content{margin:9px 14px 12px}.pop-acts,.pop .g-link{margin-top:9px}
 }
+#map-filters{position:absolute;top:124px;left:22px;z-index:500;display:flex;gap:15px}
+#map-filters #map-filter{position:static}
+.has-popup #map-filters{display:none}
+#ft-clear{margin:15px 3px 0;flex-shrink:0}
+@media (max-width:700px),(max-height:500px) and (pointer:coarse){#map-filters{left:12px;top:calc(122px + var(--safe-top))}}
+@media (max-width:349px){#map-filters{top:calc(136px + var(--safe-top))}}
+@media (max-height:500px) and (pointer:coarse){#map-filters{top:calc(100px + var(--safe-top))}}
+.pop-sub+.g-link{margin:14px 3px 0;grid-column:1/-1}
+@media (max-height:500px){.pop-sub+.g-link{margin-top:9px}}
 </style>
 </head>
 <body>
@@ -331,7 +340,7 @@ input[type=search]::-webkit-search-cancel-button{filter:brightness(0) invert(1)}
   <main id="body">
     <div id="map-wrap">
       <div id="map" aria-label="Map of saved places"></div>
-      <button id="map-filter" class="map-btn" hidden></button>
+      <div id="map-filters"><button id="btn-filter" class="map-btn"><i data-px="filter"></i>Filter</button><button id="map-filter" class="map-btn" hidden></button></div>
       <div id="map-ctrl">
         <button class="map-btn zoom" id="btn-in" aria-label="Zoom in"><i data-px="plus"></i></button>
         <button class="map-btn zoom" id="btn-out" aria-label="Zoom out"><i data-px="minus"></i></button>
@@ -394,7 +403,7 @@ input[type=search]::-webkit-search-cancel-button{filter:brightness(0) invert(1)}
             <svg id="minimap-svg" viewBox="20 5 250 275" aria-hidden="true"><g id="mm-prefs"></g></svg>
             <div class="legend"><span><i style="background:var(--green)"></i>Visited</span><span><i style="background:var(--yellow)"></i>Wishlist only</span></div>
           </details>
-          <div id="list-head"><span id="list-count" role="status"></span><button id="toggle-all" class="text-btn"></button></div>
+          <div id="list-head"><span id="list-count" role="status"></span><span><button id="clear-filters" class="text-btn" hidden>Clear</button><button id="toggle-all" class="text-btn"></button></span></div>
           <div id="loc-list"></div>
         </div>
       </section>
@@ -479,6 +488,7 @@ const SPRITES={
   back:'............|.....##.....|....##......|...##.......|..##........|.##########.|.##########.|..##........|...##.......|....##......|.....##.....|............',
   grip:'............|...##..##...|...##..##...|............|............|...##..##...|...##..##...|............|............|...##..##...|...##..##...|............',
   walk:'.....##.....|.....##.....|............|....####....|...######...|..#.####.#..|..#.####.#..|....####....|....#..#....|...##..##...|...#....#...|..##....##..',
+  filter:'............|############|############|.##########.|..########..|...######...|....####....|....####....|....####....|....####....|.....###....|............',
   landmark:'............|############|############|.##########.|..##....##..|..##....##..|.##########.|.##########.|..##....##..|..##....##..|..##....##..|..##....##..',
   food:'...#...#....|....#...#...|...#...#....|............|############|############|.##########.|.##########.|..########..|...######...|....####....|...######...',
   hotel:'............|............|#...........|#...........|#.###.......|#.###.#####.|#.###.######|############|############|#..........#|#..........#|............',
@@ -511,7 +521,8 @@ const CALM=matchMedia('(prefers-reduced-motion:reduce)');
 function readStore(key,fallback){try{return JSON.parse(localStorage.getItem(key))??fallback;}catch(e){return fallback;}}
 function writeStore(key,val){try{localStorage.setItem(key,JSON.stringify(val));return true;}catch(e){return false;}}
 
-const placeLink=l=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent([l.name,l.pref,'Japan'].filter(Boolean).join(', '));
+const placeLink=l=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(l.pref?[l.name,l.pref,'Japan'].join(', '):l.lat+','+l.lng);
+const isSameStop=(a,b)=>a.name===b.name&&Math.abs(a.lat-b.lat)<.002&&Math.abs(a.lng-b.lng)<.002;
 
 // ── State ─────────────────────────────────────────────
 const K_LOCS='jpn-v3',K_PENDING='jpn-pending-v1',K_RESCUE='jpn-rescue-v1',K_COLLAPSED='jpn-collapsed-v1';
@@ -678,7 +689,7 @@ const locked=()=>!session()&&!readStore(K_OWNER,null);
 const APP={
   known:()=>!!readStore(K_OWNER,null),email:()=>readStore(K_OWNER,null)?.email||'',sync:()=>syncAndTell(),redraw:()=>showSync('busy'),
   intro:()=>'Sign in to open your map. Only you can see your places.',
-  signedIn(){showSync('busy');map.invalidateSize();fitPlaces();sync();}
+  signedIn(){showSync('busy');map.invalidateSize();fitPlaces();sync();loadTrips();}
 };
 function drawLock(){
   const on=locked();
@@ -851,8 +862,15 @@ async function geocode(q){
   const seen=new Set();
   return found.map(r=>{
     const parts=r.display_name.split(',').map(s=>s.trim());
-    return {name:r.name||parts[0],lat:+r.lat,lng:+r.lon,pref:extractPref(r.address||{}),detail:parts.slice(1,3).join(', ')};
+    return {name:r.name||parts[0],lat:+r.lat,lng:+r.lon,pref:extractPref(r.address||{}),detail:parts.slice(1,3).join(', '),category:guessCat(r)};
   }).filter(r=>{const k=r.name+'|'+r.pref+'|'+r.detail;return !seen.has(k)&&seen.add(k);});
+}
+function guessCat({class:c,type:t}){
+  if(/^(hotel|hostel|motel|guest_house|apartment|chalet)$/.test(t)&&c!=='building')return 'hotel';
+  if(/^(restaurant|cafe|fast_food|food_court|bar|pub|izakaya|ice_cream|biergarten|bakery|confectionery)$/.test(t))return 'food';
+  if(c==='railway'||/^(station|bus_station)$/.test(t))return 'station';
+  if(c==='aeroway')return 'airport';
+  return /^(ferry_terminal|harbour|port|marina)$/.test(t)?'port':'landmark';
 }
 function extractPref(a){
   const iso=(a['ISO3166-2-lvl4']||'').match(/^JP-(\d\d)$/);
@@ -949,13 +967,13 @@ function addPlace(){
 function makeIcon(loc){
   const sel=loc.id===selId;
   return L.divIcon({
-    html:`<svg class="pin${sel?' on':''}" xmlns="http://www.w3.org/2000/svg" width="${sel?60:40}" height="${sel?72:48}" viewBox="0 0 20 24"><path fill="#fff" d="M3 0H17V1H19V3H20V15H19V17H17V18H13V20H12V22H11V23H9V22H8V20H7V18H3V17H1V15H0V3H1V1H3Z"/><path fill="${loc.type==='visited'?'#4ade80':'#fcd34d'}" d="M3 1H17V3H19V15H17V17H12V19H11V21H9V19H8V17H3V15H1V3H3Z"/><path fill="#081350" transform="translate(4 3)" d="${spritePath(kind(loc))}"/></svg>`,
+    html:`<svg class="pin${sel?' on':''}" xmlns="http://www.w3.org/2000/svg" width="${sel?60:40}" height="${sel?72:48}" viewBox="0 0 20 24"><path fill="${loc.trip?'#081350':'#fff'}" d="M3 0H17V1H19V3H20V15H19V17H17V18H13V20H12V22H11V23H9V22H8V20H7V18H3V17H1V15H0V3H1V1H3Z"/><path fill="${loc.trip?'#fff':loc.type==='visited'?'#4ade80':'#fcd34d'}" d="M3 1H17V3H19V15H17V17H12V19H11V21H9V19H8V17H3V15H1V3H3Z"/><path fill="#081350" transform="translate(4 3)" d="${spritePath(kind(loc))}"/></svg>`,
     iconSize:sel?[60,72]:[40,48],iconAnchor:sel?[30,69]:[20,46],popupAnchor:[0,sel?-72:-48],className:''
   });
 }
 function clusterIcon(c){
-  const kids=c.getAllChildMarkers(),v=kids.filter(m=>m.options.visited).length,w=kids.length<10?36:kids.length<100?46:62,share=v/kids.length*100;
-  return L.divIcon({html:`<div class="cluster"><b>${kids.length}</b><i style="background:linear-gradient(90deg,var(--green) ${share}%,var(--yellow) 0)"></i></div>`,iconSize:[w,38],className:''});
+  const kids=c.getAllChildMarkers(),v=kids.filter(m=>m.options.visited).length,w=kids.length<10?36:kids.length<100?46:62,share=v/kids.length*100,own=100-kids.filter(m=>m.options.trip).length/kids.length*100;
+  return L.divIcon({html:`<div class="cluster"><b>${kids.length}</b><i style="background:linear-gradient(90deg,var(--green) ${share}%,var(--yellow) 0 ${own}%,#fff 0)"></i></div>`,iconSize:[w,38],className:''});
 }
 const popupRoom=()=>PHONE.matches
   ?{maxWidth:Math.min(innerWidth-70,SIDEWAYS.matches?420:300),autoPanPaddingTopLeft:[16,SIDEWAYS.matches?92:120],autoPanPaddingBottomRight:[16,SIDEWAYS.matches?110:190]}
@@ -973,11 +991,11 @@ function popupFor(id){
 }
 function isShown(l){
   const q=query.toLowerCase();
-  return (statusF==='all'||l.type===statusF)&&(catF==='all'||(l.category||'landmark')===catF)&&(!q||l.name.toLowerCase().includes(q)||(l.pref||'').toLowerCase().includes(q));
+  return (tripF==='all'||l.trip||tripIds.has(l.id))&&(statusF==='all'||l.type===statusF)&&(catF==='all'||(l.category||'landmark')===catF)&&(!q||l.name.toLowerCase().includes(q)||(l.pref||'').toLowerCase().includes(q));
 }
 function drawPins(){
   if(!map)return;
-  pins.clearLayers();markers={};
+  pins.clearLayers();markers={};readTripFilter();
   const list=[];
   for(const loc of locs){
     if(!Number.isFinite(loc.lat)||!Number.isFinite(loc.lng)||!isShown(loc))continue;
@@ -986,6 +1004,7 @@ function drawPins(){
     m.on('click',()=>select(loc.id));
     markers[loc.id]=m;list.push(m);
   }
+  tripStops.forEach((s,i)=>{if(isShown(s))list.push(markers['trip'+i]=tripStopMarker(s));});
   pins.addLayers?pins.addLayers(list):list.forEach(m=>pins.addLayer(m));
 }
 function redrawPin(id){
@@ -1015,7 +1034,7 @@ function showOnMap(id){
 }
 function fitPlaces(){
   const at=Object.values(markers).map(m=>m.getLatLng());
-  if(at.length)map.fitBounds(L.latLngBounds(at),PHONE.matches?{paddingTopLeft:[36,innerHeight>500?160:55],paddingBottomRight:[36,innerHeight>500?190:90],maxZoom:13,animate:false}:{paddingTopLeft:[40,120],paddingBottomRight:[430,60],maxZoom:13,animate:false});
+  if(at.length)map.fitBounds(L.latLngBounds(at),PHONE.matches?{paddingTopLeft:[36,innerHeight>500?218:55],paddingBottomRight:[36,innerHeight>500?190:90],maxZoom:13,animate:false}:{paddingTopLeft:[40,190],paddingBottomRight:[430,60],maxZoom:13,animate:false});
 }
 function flyToPref(name){
   const c=PCENTER[name];if(!c)return;
@@ -1185,7 +1204,7 @@ function rowHtml(loc,showPref){
     <a class="st-btn plain g-link" href="${esc(placeLink(loc))}" target="_blank" rel="noopener" aria-label="Open ${esc(loc.name)} in Google Maps">${px('map')}Google Maps</a>
     <button class="del-btn" data-act="delete" data-id="${id}">Delete place</button></div>`:''}</div>`;
 }
-const filtering=()=>!!query||statusF!=='all'||catF!=='all';
+const filtering=()=>!!query||statusF!=='all'||catF!=='all'||tripF!=='all';
 let shownGroups=[];
 
 function drawList(){
@@ -1243,10 +1262,9 @@ function applyFilters(){
   $('cat-filter').value=catF;
   drawPins();drawList();
   $('loc-scroll').scrollTop=0;
-  $('map-filter').hidden=!filtering();
-  $('map-filter').textContent=`Showing ${Object.keys(markers).length} of ${locs.length} · Clear`;
+  drawFilterButtons();
 }
-function clearFilters(){query='';statusF=catF='all';$('log-q').value='';applyFilters();}
+function clearFilters(){query='';statusF=catF=tripF='all';$('log-q').value='';applyFilters();}
 
 function drawStats(){
   const v=locs.filter(l=>l.type==='visited').length,w=locs.length-v;
@@ -1260,8 +1278,99 @@ function drawStats(){
 function refresh(id){
   if(id&&markers[id]&&isShown(find(id)))redrawPin(id);else drawPins();
   drawList();drawStats();drawMini();refreshShading();
-  if(filtering())$('map-filter').textContent=`Showing ${Object.keys(markers).length} of ${locs.length} · Clear`;
+  drawFilterButtons();
 }
+
+// ── Trips on the map ──────────────────────────────────
+// Read only: the trips page owns the trips. A stop that isn't a saved place gets its own white pin.
+const K_TRIPS='jpn-trips-v1';
+let tripList=[],tripF='all',tripIds=new Set(),tripStops=[];
+const localTrips=()=>{const t=readStore(K_TRIPS,[]);return Array.isArray(t)?t:[];};
+function useTrips(list){
+  tripList=list.filter(t=>Array.isArray(t?.days)&&t.start).sort((a,b)=>b.start.localeCompare(a.start));
+  if($('ft-trip'))fillTripSelect();
+  if(tripF==='all')return;
+  if(tripF!=='any'&&!tripList.some(t=>t.id===tripF))tripF='all'; // the trip was deleted
+  applyFilters();
+}
+async function loadTrips(){
+  if(locked())return;
+  if(!tripList.length)useTrips(localTrips());
+  try{
+    const r=await rest('trips?select=id,data');
+    if(!r.ok)throw new Error('Trips '+r.status);
+    const rows=await r.json(),unsent=readStore('jpn-trips-sync-v1',{})?.pending||{};
+    if(leaving)return;
+    // A change made on this device that isn't online yet wins.
+    useTrips([...rows.map(t=>({...t.data,id:t.id})).filter(t=>!unsent[t.id]),...localTrips().filter(t=>unsent[t.id]?.op==='save')]);
+  }catch(e){console.warn('Trips',e);if(localTrips().length)useTrips(localTrips());}
+}
+function readTripFilter(){
+  tripIds=new Set();tripStops=[];
+  if(tripF==='all')return;
+  for(const t of tripList)if(tripF==='any'||t.id===tripF)t.days.forEach((d,i)=>d.forEach(s=>{
+    if(s.kind!=='place'||!Number.isFinite(s.lat)||!Number.isFinite(s.lng))return;
+    const own=find(s.placeId)||locs.find(l=>isSameStop(l,s));
+    if(own){tripIds.add(own.id);return;}
+    const when=(tripF==='any'?t.name+', ':'')+'Day '+(i+1),had=tripStops.find(x=>isSameStop(x,s));
+    if(had){if(!had.when.includes(when))had.when.push(when);}
+    else tripStops.push({...s,trip:true,when:[when]});
+  }));
+}
+function tripStopMarker(s){
+  const m=L.marker([s.lat,s.lng],{icon:makeIcon(s),trip:true,title:s.name,alt:`${s.name}, trip stop`});
+  m.bindPopup(()=>{
+    const el=document.createElement('div');el.className='pop';
+    el.innerHTML=`<div class="pop-name">${esc(s.name)}</div><div class="pop-sub">${esc([s.pref,catOf(s).label].filter(Boolean).join(' · '))}</div><div class="pop-sub">${esc(s.when.join(' · '))}</div>
+    <a class="st-btn plain g-link" href="${esc(placeLink(s))}" target="_blank" rel="noopener" aria-label="Open ${esc(s.name)} in Google Maps">${px('map')}Google Maps</a>`;
+    L.DomEvent.disableClickPropagation(el);
+    return el;
+  },popupRoom());
+  return m;
+}
+
+// ── Filter window ─────────────────────────────────────
+const shownCount=()=>Object.keys(markers).length;
+function drawFilterButtons(){
+  const on=filtering();
+  $('map-filter').hidden=!on;
+  $('map-filter').textContent=(tripF==='all'?`${shownCount()} of ${locs.length}`:plural(shownCount(),'place'))+' · Clear';
+  $('btn-filter').setAttribute('aria-label',on?'Filter, on':'Filter');
+  $('clear-filters').hidden=!on;
+  if($('ft-done')){
+    const n=shownCount();
+    $('ft-done').textContent=n?`Show ${plural(n,'place')}`:'No places match';
+    $('ft-clear').disabled=!on;
+    $('ft-cat').value=catF;press($('ft-status').querySelectorAll('button'),b=>b.dataset.f===statusF);
+    $('ft-trip').value=tripF;
+  }
+}
+function fillTripSelect(){
+  const s=$('ft-trip');
+  s.innerHTML=`<option value="all">${tripList.length?'All places':'No trips yet'}</option>`+(tripList.length>1||tripF==='any'?'<option value="any">Any trip</option>':'')+tripList.map(t=>`<option value="${esc(t.id)}">${esc(t.name)}</option>`).join('');
+  s.value=tripF;s.disabled=!tripList.length;
+}
+function filterSheet(){
+  map.closePopup();
+  openSheet('Filter',`<label class="fl" for="ft-trip">Trip</label><select class="field" id="ft-trip"></select>
+    <label class="fl" for="ft-cat">Type of place</label><select class="field" id="ft-cat">${$('cat-filter').innerHTML}</select>
+    <span class="fl" id="ft-status-l">Status</span><div class="seg" id="ft-status" role="group" aria-labelledby="ft-status-l">${$('status-filter').innerHTML}</div>
+    <button class="add-btn" id="ft-done"></button><button class="btn" id="ft-clear">Clear filters</button>`);
+  const update=()=>{mapTouched=true;applyFilters();fitPlaces();};
+  fillTripSelect();drawFilterButtons();
+  $('ft-trip').onchange=e=>{tripF=e.target.value;update();};
+  $('ft-cat').onchange=e=>{catF=e.target.value;update();};
+  $('ft-status').onclick=e=>{const b=e.target.closest('button');if(b){statusF=b.dataset.f;update();}};
+  $('ft-done').onclick=closeSheet;
+  $('ft-clear').onclick=()=>{clearFilters();fitPlaces();$('ft-done').focus();};
+  loadTrips();
+}
+$('btn-filter').onclick=filterSheet;
+$('clear-filters').onclick=()=>clearFilters();
+addEventListener('storage',e=>{if(e.key===K_TRIPS&&!leaving)loadTrips();});
+addEventListener('online',()=>loadTrips());
+addEventListener('pageshow',e=>{if(e.persisted)loadTrips();});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)loadTrips();});
 
 // ── Phone tabs and drawer ─────────────────────────────
 function switchTab(tab){
@@ -1406,7 +1515,8 @@ $('map').addEventListener('pointerdown',()=>{mapTouched=true;});
 $('overview').open=!PHONE.matches&&innerHeight>=1000;
 new ResizeObserver(()=>map.invalidateSize()).observe($('map'));
 placeForm();refresh();showRescue();fitPlaces();
-loadShading();sync();
+map.on('popupopen popupclose',e=>$('app').classList.toggle('has-popup',e.type==='popupopen'));
+loadShading();sync();loadTrips();
 if(location.hash==='#log')switchTab('log');
 </script>
 </body>
