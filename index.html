@@ -272,6 +272,12 @@ input[type=search]::-webkit-search-cancel-button{filter:brightness(0) invert(1)}
 }
 @media (min-width:701px){#header h1 br{display:none}}
 @media (prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition-duration:.01ms!important}}
+
+.trips-link,.tab-btn{text-decoration:none}.trips-link{color:#fff}
+@media (max-width:700px),(max-height:500px) and (pointer:coarse){.trips-link{display:none}#map-ctrl .trips-link{display:none}}
+@media (max-width:700px){#tab-bar{gap:3px}.tab-btn{gap:7px;padding:0 4px}#tab-add{gap:6px;padding-left:4px;padding-right:4px}}
+@media (max-width:349px){.tab-btn svg{display:none}}
+@media (max-height:500px) and (pointer:coarse){#tab-bar{width:420px}}
 </style>
 </head>
 <body>
@@ -299,6 +305,7 @@ input[type=search]::-webkit-search-cancel-button{filter:brightness(0) invert(1)}
         <button class="map-btn zoom" id="btn-out" aria-label="Zoom out"><i data-px="minus"></i></button>
         <button class="map-btn" id="btn-fit"><i data-px="fit"></i>All places</button>
         <button class="map-btn" id="btn-rail" aria-pressed="false"><i data-px="station"></i>Railways</button>
+        <a class="map-btn trips-link" href="plan.html"><i data-px="trips"></i>Trips</a>
       </div>
     </div>
 
@@ -366,6 +373,7 @@ input[type=search]::-webkit-search-cancel-button{filter:brightness(0) invert(1)}
     <button class="tab-btn" id="tab-map" aria-pressed="true"><i data-px="map"></i>Map</button>
     <button id="tab-add"><i data-px="plus"></i>Add</button>
     <button class="tab-btn" id="tab-log" aria-pressed="false"><i data-px="log"></i>Log</button>
+    <a class="tab-btn" href="plan.html"><i data-px="trips"></i>Trips</a>
   </nav>
 </div>
 
@@ -431,6 +439,10 @@ const catOf=l=>CAT[l.category]||CAT.landmark;
 // ── Pixel sprites ─────────────────────────────────────
 // Each icon is a 12×12 grid; # is a filled pixel.
 const SPRITES={
+  trips:'....####....|....#..#....|############|############|############|#####..#####|............|#####..#####|############|############|############|............',
+  back:'............|.....##.....|....##......|...##.......|..##........|.##########.|.##########.|..##........|...##.......|....##......|.....##.....|............',
+  grip:'............|...##..##...|...##..##...|............|............|...##..##...|...##..##...|............|............|...##..##...|...##..##...|............',
+  walk:'.....##.....|.....##.....|............|....####....|...######...|..#.####.#..|..#.####.#..|....####....|....#..#....|...##..##...|...#....#...|..##....##..',
   landmark:'............|############|############|.##########.|..##....##..|..##....##..|.##########.|.##########.|..##....##..|..##....##..|..##....##..|..##....##..',
   food:'...#...#....|....#...#...|...#...#....|............|############|############|.##########.|.##########.|..########..|...######...|....####....|...######...',
   hotel:'............|............|#...........|#...........|#.###.......|#.###.#####.|#.###.######|############|############|#..........#|#..........#|............',
@@ -1197,6 +1209,7 @@ $('overview').open=!PHONE.matches&&innerHeight>=1000;
 new ResizeObserver(()=>map.invalidateSize()).observe($('map'));
 placeForm();refresh();showRescue();fitPlaces();
 loadShading();sync();
+if(location.hash==='#log')switchTab('log');
 </script>
 </body>
 </html>
