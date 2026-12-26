@@ -302,6 +302,12 @@ input[type=search]::-webkit-search-cancel-button{filter:brightness(0) invert(1)}
   .locked #lock{top:calc(88px + var(--safe-top));left:12px;right:12px;width:auto;max-height:calc(100% - 110px);overflow-y:auto}
   #sheet{margin:auto auto calc(12px + var(--safe-bot))}
 }
+.g-link,.leaflet-container a.g-link{color:#fff;text-decoration:none;justify-content:center}
+.pop-acts+.g-link{margin:15px 3px 0}.loc-edit .g-link{grid-column:1/-1;margin:14px 3px 0}
+/* Sideways phone: one row of buttons, or the popup is too tall and pushes its pin off the screen */
+@media (max-height:500px) and (pointer:coarse),(max-height:500px) and (max-width:700px){
+  .pop{display:grid;grid-template-columns:auto 1fr;column-gap:12px}.pop-name,.pop-sub{grid-column:1/-1}#map .leaflet-popup-content{margin:9px 14px 12px}.pop-acts,.pop .g-link{margin-top:9px}
+}
 </style>
 </head>
 <body>
@@ -500,9 +506,12 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const plural=(n,w)=>`${n} ${w}${n===1?'':'s'}`;
 const press=(btns,on)=>btns.forEach(b=>b.setAttribute('aria-pressed',String(on(b))));
 const PHONE=matchMedia('(max-width:700px),(max-height:500px) and (pointer:coarse)');
+const SIDEWAYS=matchMedia('(max-height:500px)');
 const CALM=matchMedia('(prefers-reduced-motion:reduce)');
 function readStore(key,fallback){try{return JSON.parse(localStorage.getItem(key))??fallback;}catch(e){return fallback;}}
 function writeStore(key,val){try{localStorage.setItem(key,JSON.stringify(val));return true;}catch(e){return false;}}
+
+const placeLink=l=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent([l.name,l.pref,'Japan'].filter(Boolean).join(', '));
 
 // ── State ─────────────────────────────────────────────
 const K_LOCS='jpn-v3',K_PENDING='jpn-pending-v1',K_RESCUE='jpn-rescue-v1',K_COLLAPSED='jpn-collapsed-v1';
@@ -948,11 +957,16 @@ function clusterIcon(c){
   const kids=c.getAllChildMarkers(),v=kids.filter(m=>m.options.visited).length,w=kids.length<10?36:kids.length<100?46:62,share=v/kids.length*100;
   return L.divIcon({html:`<div class="cluster"><b>${kids.length}</b><i style="background:linear-gradient(90deg,var(--green) ${share}%,var(--yellow) 0)"></i></div>`,iconSize:[w,38],className:''});
 }
+const popupRoom=()=>PHONE.matches
+  ?{maxWidth:Math.min(innerWidth-70,SIDEWAYS.matches?420:300),autoPanPaddingTopLeft:[16,SIDEWAYS.matches?92:120],autoPanPaddingBottomRight:[16,SIDEWAYS.matches?110:190]}
+  :{maxWidth:300,autoPanPaddingTopLeft:[20,110],autoPanPaddingBottomRight:[410,80]};
 function popupFor(id){
   const loc=find(id),el=document.createElement('div');
+  el.className='pop';
   if(!loc)return el;
   el.innerHTML=`<div class="pop-name">${esc(loc.name)}</div><div class="pop-sub">${esc(loc.pref)} · ${catOf(loc).label}</div>
-    <div class="pop-acts">${statusButton(loc)}<button class="st-btn plain" data-act="edit-map" data-id="${id}">Edit</button></div>`;
+    <div class="pop-acts">${statusButton(loc)}<button class="st-btn plain" data-act="edit-map" data-id="${id}">Edit</button></div>
+    <a class="st-btn plain g-link" href="${esc(placeLink(loc))}" target="_blank" rel="noopener" aria-label="Open ${esc(loc.name)} in Google Maps">${px('map')}Google Maps</a>`;
   el.addEventListener('click',onAction);
   L.DomEvent.disableClickPropagation(el); // otherwise the map treats the tap as its own and closes the popup
   return el;
@@ -968,7 +982,7 @@ function drawPins(){
   for(const loc of locs){
     if(!Number.isFinite(loc.lat)||!Number.isFinite(loc.lng)||!isShown(loc))continue;
     const m=L.marker([loc.lat,loc.lng],{icon:makeIcon(loc),visited:loc.type==='visited',title:loc.name,alt:`${loc.name}, ${loc.type}`});
-    m.bindPopup(()=>popupFor(loc.id),PHONE.matches?{autoPanPaddingTopLeft:[16,120],autoPanPaddingBottomRight:[16,190]}:{autoPanPaddingTopLeft:[20,110],autoPanPaddingBottomRight:[410,80]});
+    m.bindPopup(()=>popupFor(loc.id),popupRoom());
     m.on('click',()=>select(loc.id));
     markers[loc.id]=m;list.push(m);
   }
@@ -988,7 +1002,7 @@ function select(id){
 function showOnMap(id){
   const loc=find(id);if(!loc)return;
   if(!markers[id]){clearFilters();if(!markers[id])return;}
-  switchTab('map');select(id);mapTouched=true;map.closePopup();
+  switchTab('map');map._panAnim?.stop();map.closePopup();select(id);mapTouched=true;
   const open=()=>{
     if(selId!==id||!markers[id])return;
     const pop=()=>markers[id]?.openPopup();
@@ -1168,6 +1182,7 @@ function rowHtml(loc,showPref){
   </div>${editing?`<div class="loc-edit">
     <div><label class="fl" for="ed-pref">Prefecture</label><select class="field" id="ed-pref" data-field="pref" data-id="${id}">${PCENTER[loc.pref]?'':`<option value="">Choose…</option>`}${Object.keys(PCENTER).sort().map(p=>`<option${p===loc.pref?' selected':''}>${p}</option>`).join('')}</select></div>
     <div><label class="fl" for="ed-cat">Category</label><select class="field" id="ed-cat" data-field="category" data-id="${id}">${Object.keys(CAT).map(k=>`<option value="${k}"${CAT[k]===c?' selected':''}>${CAT[k].label}</option>`).join('')}</select></div>
+    <a class="st-btn plain g-link" href="${esc(placeLink(loc))}" target="_blank" rel="noopener" aria-label="Open ${esc(loc.name)} in Google Maps">${px('map')}Google Maps</a>
     <button class="del-btn" data-act="delete" data-id="${id}">Delete place</button></div>`:''}</div>`;
 }
 const filtering=()=>!!query||statusF!=='all'||catF!=='all';
@@ -1372,6 +1387,7 @@ async function syncAndTell(){
 }
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeDrawer();});
 PHONE.addEventListener('change',placeForm);
+SIDEWAYS.addEventListener('change',()=>{for(const m of Object.values(markers))Object.assign(m.getPopup().options,popupRoom());setTimeout(()=>{if(map?._popup?.isOpen())map._popup.update();},400);});
 addEventListener('online',sync);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')sync();});
 

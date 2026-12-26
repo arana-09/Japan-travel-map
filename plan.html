@@ -488,6 +488,8 @@ const CALM=matchMedia('(prefers-reduced-motion:reduce)');
 function readStore(key,fallback){try{return JSON.parse(localStorage.getItem(key))??fallback;}catch(e){return fallback;}}
 function writeStore(key,val){try{localStorage.setItem(key,JSON.stringify(val));return true;}catch(e){return false;}}
 
+const placeLink=l=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent([l.name,l.pref,'Japan'].filter(Boolean).join(', '));
+
 
 // ── Toast ─────────────────────────────────────────────
 let toastTimer;
@@ -638,6 +640,7 @@ function stopHtml(s,d,i,len,n){
       <div class="wide"><label class="fl" for="ed-note">Notes and booking details</label><textarea class="field" id="ed-note" data-field="note" data-id="${id}" rows="2" maxlength="1000">${esc(s.note)}</textarea></div>
       ${trip.days.length>1?`<div class="wide"><label class="fl" for="ed-day">Day</label><select class="field" id="ed-day" data-id="${id}">${dayOptions(d)}</select></div>`:''}
       <div class="acts"><button class="btn up" data-act="up" data-id="${id}"${i?'':' disabled'}>${px('down')}Earlier</button><button class="btn" data-act="down" data-id="${id}"${i<len-1?'':' disabled'}>${px('down')}Later</button>
+      ${s.kind==='place'?`<a class="btn wide" href="${esc(placeLink(s))}" target="_blank" rel="noopener" aria-label="Open ${esc(s.name)} in Google Maps">${px('map')}Google Maps</a>`:''}
       ${located(s)?`<a class="btn wide" href="${esc(mapsLink(s))}" target="_blank" rel="noopener">${px('map')}Directions from where I am</a>`:''}
       <button class="btn wide danger" data-act="remove" data-id="${id}">Remove from trip</button></div></div>`:''}</div>`;
 }
