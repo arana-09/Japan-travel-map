@@ -278,6 +278,30 @@ input[type=search]::-webkit-search-cancel-button{filter:brightness(0) invert(1)}
 @media (max-width:700px){#tab-bar{gap:3px}.tab-btn{gap:7px;padding:0 4px}#tab-add{gap:6px;padding-left:4px;padding-right:4px}}
 @media (max-width:349px){.tab-btn svg{display:none}}
 @media (max-height:500px) and (pointer:coarse){#tab-bar{width:420px}}
+.acts{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:15px 18px;padding:18px 3px 0}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 8px;border:none;background:none;color:#fff;text-decoration:none;box-shadow:var(--frame)}
+.btn:hover{background:#fff;color:var(--ink)}
+.btn:disabled{color:#8ba2fa;--fc:#4767ec;cursor:default;background:none}
+.btn.wide{grid-column:1/-1}
+.btn.danger:hover{color:#b91c1c}
+#sheet{position:fixed;inset:0;margin:auto;width:min(440px,calc(100vw - 18px));height:fit-content;max-height:min(760px,calc(100% - 60px));overflow:visible;border:none;color:#fff;background:var(--blue-dark);box-shadow:var(--window)}
+#sheet[open]{display:flex;flex-direction:column}
+#sheet::backdrop{background:repeating-conic-gradient(rgba(8,19,80,.92) 0 25%,rgba(8,19,80,.45) 0 50%) 0 0/6px 6px}
+#sheet-head{display:flex;align-items:center;justify-content:space-between;padding:8px 6px 0 18px;flex-shrink:0}
+#sheet-body{padding:3px 15px 20px;min-height:0;display:flex;flex-direction:column;overflow-y:auto;overscroll-behavior:contain}
+.err{background:var(--yellow);color:var(--ink);padding:10px 12px;margin:14px 3px 0}
+.login{padding:18px 15px 20px}
+#sheet .login{padding:6px 0 0}
+.login .add-btn:disabled{background:var(--text-dim);box-shadow:var(--frame);cursor:default}
+.login .text-btn{display:block;margin:10px auto 0}
+.who{overflow-wrap:anywhere;margin-top:6px}.dim{color:var(--text-dim);margin-top:4px}
+#lock{display:none}
+.locked #lock{display:block;position:absolute;z-index:650;top:124px;left:22px;width:392px;background:var(--blue-dark);box-shadow:var(--window)}
+.locked #map-wrap,.locked #panel,.locked #tab-bar,.locked #sync,.locked #rescue,.locked #subtitle{display:none}
+@media (max-width:700px),(max-height:500px) and (pointer:coarse){
+  .locked #lock{top:calc(88px + var(--safe-top));left:12px;right:12px;width:auto;max-height:calc(100% - 110px);overflow-y:auto}
+  #sheet{margin:auto auto calc(12px + var(--safe-bot))}
+}
 </style>
 </head>
 <body>
@@ -287,7 +311,7 @@ input[type=search]::-webkit-search-cancel-button{filter:brightness(0) invert(1)}
       <h1>Japan <br>Travel Log</h1>
       <p id="subtitle">Add your first place</p>
     </div>
-    <button id="sync" class="busy" title="Sync now"><span id="sync-dot"></span><span id="sync-msg" role="status">Syncing…</span></button>
+    <button id="sync" class="busy" title="Account and syncing"><span id="sync-dot"></span><span id="sync-msg" role="status">Syncing…</span></button>
   </header>
 
   <div id="rescue" role="alert" hidden>
@@ -295,6 +319,8 @@ input[type=search]::-webkit-search-cancel-button{filter:brightness(0) invert(1)}
     <button id="rescue-keep">Keep them</button>
     <button id="rescue-drop">Discard</button>
   </div>
+
+  <div id="lock"></div>
 
   <main id="body">
     <div id="map-wrap">
@@ -377,6 +403,10 @@ input[type=search]::-webkit-search-cancel-button{filter:brightness(0) invert(1)}
   </nav>
 </div>
 
+<dialog id="sheet" aria-labelledby="sheet-title">
+  <div id="sheet-head"><h2 id="sheet-title"></h2><button id="sheet-close" class="icon-btn" aria-label="Close"><i data-px="close"></i></button></div>
+  <div id="sheet-body"></div>
+</dialog>
 <div id="drawer-overlay"></div>
 <div id="drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-title">
   <div id="drawer-head">
@@ -506,22 +536,168 @@ function statusOf(pref){
 const SB_URL='https://idjeaslzszqperkkqpay.supabase.co';
 const SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlkamVhc2x6c3pxcGVya2txcGF5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODEzNjEzOTYsImV4cCI6MjA5NjkzNzM5Nn0.Ojv1ex_5eu8pqXT-uErBWbnBZc1Rvj1-CMgvGkKYTb4';
 
+// ── Login ─────────────────────────────────────────────
+// The key in this page only names the project. The database decides what the signed-in person may see.
+// One login covers the map and the planner. Names start with jpn- because the budget tracker shares this browser storage.
+const K_SESSION='jpn-session-v1',K_OWNER='jpn-places-owner-v1';
+let leaving=false; // signing out: nothing may be written back to this device
+let recovery=null; // set when the page was opened from a "reset password" email
+const session=()=>readStore(K_SESSION,null);
+function storeSession(d){
+  const old=session()||{};
+  writeStore(K_SESSION,{access:d.access_token,refresh:d.refresh_token,until:Date.now()+(d.expires_in||3600)*1000,uid:d.user?.id||old.uid,email:d.user?.email||old.email});
+}
+const slow=()=>AbortSignal.timeout?.(15000);
+const auth=(path,body,token,method='POST')=>fetch(`${SB_URL}/auth/v1/${path}`,{method,signal:slow(),headers:{apikey:SB_KEY,'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},body:JSON.stringify(body||{})});
+
+let renewing=null;
+async function renew(old){
+  const r=await auth('token?grant_type=refresh_token',{refresh_token:old.refresh});
+  const now=session();
+  if(!now||now.uid!==old.uid)return null; // signed out meanwhile
+  if(r.ok){storeSession(await r.json());return session().access;}
+  if(now.refresh!==old.refresh)return now.access; // another tab renewed it first
+  if(r.status>=500||r.status===429)throw new Error('Login service '+r.status);
+  localStorage.removeItem(K_SESSION);
+  return null;
+}
+function token(force){
+  const s=session();
+  if(!s)return null;
+  if(!force&&s.until-Date.now()>60000)return s.access;
+  return renewing=renewing||renew(s).finally(()=>{renewing=null;});
+}
+// A database request as the signed-in person.
+async function rest(path,opts={}){
+  for(const force of [false,true]){
+    const t=await token(force);
+    if(!t)break;
+    const r=await fetch(`${SB_URL}/rest/v1/${path}`,{...opts,signal:slow(),headers:{...opts.headers,apikey:SB_KEY,Authorization:'Bearer '+t}});
+    if(r.status!==401)return r;
+  }
+  throw new Error('Login needed');
+}
+
+// ── Sheets ────────────────────────────────────────────
+function openSheet(title,html,cls=''){
+  $('toast').hidden=true;
+  $('sheet-title').textContent=title;$('sheet-body').innerHTML=html;$('sheet').className=cls;
+  if(!$('sheet').open)$('sheet').showModal();
+}
+const closeSheet=()=>$('sheet').close();
+$('sheet-close').onclick=closeSheet;
+$('sheet').addEventListener('click',e=>{if(e.target===$('sheet')){const r=$('sheet').getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)closeSheet();}});
+
+// ── Login screens ─────────────────────────────────────
+function loginHtml(){
+  const again=APP.known();
+  if(recovery)return `<form class="login" novalidate><p>Choose a new password.</p>
+    <label class="fl" for="lg-pass">New password</label><input class="field" id="lg-pass" type="password" autocomplete="new-password"/>
+    <p class="err" id="lg-err" role="alert" hidden></p><button class="add-btn">Save password</button></form>`;
+  return `<form class="login" novalidate><p>${again?'Sign in again to keep everything synced.':APP.intro()}</p>
+    <label class="fl" for="lg-email">Email</label><input class="field" id="lg-email" type="email" inputmode="email" autocapitalize="off" autocomplete="username" value="${esc(again?APP.email():'')}"/>
+    <label class="fl" for="lg-pass">Password</label><input class="field" id="lg-pass" type="password" autocomplete="current-password"/>
+    <p class="err" id="lg-err" role="alert" hidden></p><button class="add-btn">Sign in</button>
+    <button type="button" class="text-btn" id="lg-forgot">Forgot password?</button></form>`;
+}
+const loginSay=m=>{const e=$('lg-err');if(e){e.hidden=!m;e.textContent=m;}};
+document.addEventListener('submit',async e=>{
+  if(!e.target.matches('.login'))return;
+  e.preventDefault();
+  const b=e.target.querySelector('.add-btn'),pass=$('lg-pass').value,email=$('lg-email')?.value.trim();
+  if(!pass||(!recovery&&!email))return loginSay(recovery?'Type a new password.':'Type your email and password.');
+  b.disabled=true;loginSay('');b.textContent='One moment';
+  try{
+    if(recovery){
+      const r=await auth('user',{password:pass},recovery,'PUT'),d=await r.json().catch(()=>({}));
+      if(!r.ok)return loginSay(r.status===422?d.msg||d.message||'Choose a different password.':'That link has expired. Ask for a new one.');
+      recovery=null;APP.redraw();toast('Password saved. Now sign in with it.');return;
+    }
+    const r=await auth('token?grant_type=password',{email,password:pass});
+    if(!r.ok)return loginSay(r.status===400?'Wrong email or password.':r.status===429?'Too many tries. Wait a minute, then try again.':'Signing in isn’t working right now. Try again shortly.');
+    const d=await r.json();
+    // Only the owner's login opens this app.
+    const mine=await fetch(`${SB_URL}/rest/v1/rpc/is_places_owner`,{signal:slow(),headers:{apikey:SB_KEY,Authorization:'Bearer '+d.access_token}});
+    if(!mine.ok)return loginSay('Signing in isn’t working right now. Try again shortly.');
+    if(await mine.json()!==true)return loginSay('This login can’t open this map. Use the owner’s email.');
+    storeSession(d);
+    if($('sheet').open)closeSheet();
+    APP.signedIn(d);
+  }catch(x){console.warn('login',x);loginSay('Can’t connect. Check your internet, then try again.');}
+  finally{b.disabled=false;b.textContent=recovery?'Save password':'Sign in';}
+});
+document.addEventListener('click',async e=>{
+  if(e.target.id!=='lg-forgot')return;
+  const email=$('lg-email').value.trim();
+  if(!email)return loginSay('Type your email above first.');
+  try{
+    const r=await auth('recover?redirect_to='+encodeURIComponent(location.origin+location.pathname),{email});
+    loginSay(r.ok?'If that email has an account, a reset link is on its way.':'The email couldn’t be sent. Wait a few minutes, then try again.');
+  }catch(x){loginSay('Can’t connect. Check your internet, then try again.');}
+});
+const unsaved=()=>Object.keys(readStore('jpn-pending-v1',{})||{}).length+Object.keys(readStore('jpn-trips-sync-v1',{})?.pending||{}).length;
+function accountSheet(warn){
+  if(!session())return openSheet('Sign in',loginHtml());
+  const n=unsaved();
+  openSheet('Your account',`<p class="who">${esc(session().email)}</p><p class="dim">${n?`${plural(n,'change')} not saved online yet.`:'Your places and trips are saved online.'}</p>
+    ${warn?`<p class="err" role="alert">Signing out now deletes ${n===1?'that change':'those changes'} from this device for good. To save ${n===1?'it':'them'}, open the map and your trips while online.</p>`:''}
+    <div class="acts"><button class="btn wide" id="ac-sync">Sync now</button><button class="btn wide${warn?' danger':''}" id="ac-out">${warn?'Sign out anyway':'Sign out'}</button></div>`);
+  $('ac-sync').onclick=()=>{closeSheet();APP.sync();};
+  $('ac-out').onclick=async()=>{
+    if(!warn&&unsaved()){
+      $('ac-out').disabled=true;$('ac-out').textContent='One moment';
+      await APP.sync();for(let i=0;syncing&&i<100;i++)await new Promise(r=>setTimeout(r,100));
+    }
+    if(!warn&&unsaved())return session()?accountSheet(true):accountSheet();
+    const s=session();leaving=true;
+    // Places and trips leave the device too, so the next person to open it can't read them.
+    writeStore('jpn-trips-v1',[]);
+    for(const k of ['jpn-trips-sync-v1','jpn-v3','jpn-pending-v1','jpn-rescue-v1',K_OWNER,K_SESSION])localStorage.removeItem(k);
+    if(s)await Promise.race([auth('logout?scope=local',{},s.access).catch(()=>{}),new Promise(r=>setTimeout(r,2000))]);
+    location.replace(location.pathname);
+  };
+}
+function readEmailLink(){
+  const h=new URLSearchParams(location.hash.slice(1));
+  if(!h.has('access_token')&&!h.has('error'))return '';
+  if(h.get('type')==='recovery')recovery=h.get('access_token');
+  history.replaceState(null,'',location.pathname);
+  return h.has('error')?'That email link has expired. Ask for a new one.':'';
+}
+// ── This page's side of the login ─────────────────────
+const locked=()=>!session()&&!readStore(K_OWNER,null);
+const APP={
+  known:()=>!!readStore(K_OWNER,null),email:()=>readStore(K_OWNER,null)?.email||'',sync:()=>syncAndTell(),redraw:()=>showSync('busy'),
+  intro:()=>'Sign in to open your map. Only you can see your places.',
+  signedIn(){showSync('busy');map.invalidateSize();fitPlaces();sync();}
+};
+function drawLock(){
+  const on=locked();
+  $('app').classList.toggle('locked',on);
+  if(on&&!$('lock').firstChild)$('lock').innerHTML=loginHtml();
+  if(!on)$('lock').replaceChildren();
+}
+// Signed out in another tab: this one must let go of the places too.
+addEventListener('storage',e=>{
+  if(e.key===K_OWNER&&!e.newValue){leaving=true;location.reload();}
+  else if(e.key===K_SESSION&&e.newValue&&!syncing)sync();
+});
+
 let storageOk=true,changeSeq=0,flushing=null,syncing=false,retryTimer=null;
-function saveLocal(){storageOk=writeStore(K_LOCS,locs)&&writeStore(K_PENDING,pending);}
+function saveLocal(){if(leaving)return;storageOk=writeStore(K_LOCS,locs)&&writeStore(K_PENDING,pending);}
 
 async function api(path,opts={}){
-  const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),15000);
-  try{
-    const r=await fetch(SB_URL+'/rest/v1/locations'+path,{...opts,signal:ctl.signal,headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY,...opts.headers}});
-    if(!r.ok){const e=new Error(await r.text());e.status=r.status;throw e;}
-    return r;
-  }finally{clearTimeout(t);}
+  const r=await rest('locations'+path,opts);
+  if(!r.ok){const e=new Error(await r.text());e.status=r.status;throw e;}
+  return r;
 }
 
 function showSync(state){
   const n=Object.keys(pending).length;
-  $('sync').className=state;
-  $('sync-msg').textContent=state==='busy'?(n?'Saving…':'Syncing…'):state==='ok'?'Synced':n?`${n} not synced`:'Offline';
+  if(!session())state='out';
+  drawLock();
+  $('sync').className=state==='out'?'error':state;
+  $('sync-msg').textContent=state==='out'?'Sign in':state==='busy'?(n?'Saving…':'Syncing…'):state==='ok'?'Synced':n?`${n} not synced`:'Offline';
 }
 
 function queue(id,op){
@@ -571,6 +747,7 @@ const isSample=l=>l.id<=7&&OLD_SAMPLES[l.id-1]===l.name;
 
 async function sync(){
   if(syncing)return;
+  if(!session()){showSync('out');return false;}
   syncing=true;showSync('busy');
   let ok=false;
   try{
@@ -579,6 +756,10 @@ async function sync(){
     // Read again if something changed meanwhile, so an old copy never replaces a new edit.
     do{seq=changeSeq;rows=await (await api('?select=*&order=id.asc')).json();}while(seq!==changeSeq);
     if(!Array.isArray(rows))throw new Error('Unexpected reply');
+    // An empty list can also mean the wrong login. Never clear this device's places for that.
+    if(!rows.length&&await (await rest('rpc/is_places_owner')).json()!==true)throw new Error('This login does not own the places');
+    if(!session()||leaving)throw new Error('Signed out');
+    writeStore(K_OWNER,{email:session().email});
     applyCloud(rows);
     ok=!Object.keys(pending).length;
   }catch(e){console.error('sync',e);}
@@ -1183,11 +1364,12 @@ $('tab-add').onclick=openDrawer;
 $('drawer-close').onclick=$('drawer-overlay').onclick=closeDrawer;
 $('rescue-keep').onclick=()=>endRescue(true);
 $('rescue-drop').onclick=()=>endRescue(false);
-$('sync').onclick=async()=>{
+$('sync').onclick=()=>accountSheet();
+async function syncAndTell(){
   const ok=await sync(),n=Object.keys(pending).length;
   if(ok===undefined)return;
   toast(ok?`All ${plural(locs.length,'place')} synced`:!storageOk?'This device is out of storage. Keep this page open until it syncs.':n?`${plural(n,'change')} saved on this device. Will keep trying to upload.`:'Can’t reach your online list. Showing the copy on this device.');
-};
+}
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeDrawer();});
 PHONE.addEventListener('change',placeForm);
 addEventListener('online',sync);

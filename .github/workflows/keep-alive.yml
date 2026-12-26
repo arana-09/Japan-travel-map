@@ -13,6 +13,6 @@ jobs:
         run: |
           # --fail-with-body makes the job fail when Supabase returns an error
           curl --silent --show-error --fail-with-body --max-time 30 --retry 3 \
-            "https://idjeaslzszqperkkqpay.supabase.co/rest/v1/locations?select=id&limit=1" \
+            "https://idjeaslzszqperkkqpay.supabase.co/rest/v1/rpc/is_places_owner" \
             -H "apikey: ${{ secrets.SUPABASE_ANON_KEY }}" \
             -H "Authorization: Bearer ${{ secrets.SUPABASE_ANON_KEY }}"
