@@ -317,6 +317,41 @@ input[type=search]::-webkit-search-cancel-button{filter:brightness(0) invert(1)}
 @media (max-height:500px) and (pointer:coarse){#map-filters{top:calc(100px + var(--safe-top))}}
 .pop-sub+.g-link{margin:14px 3px 0;grid-column:1/-1}
 @media (max-height:500px){.pop-sub+.g-link{margin-top:9px}}
+/* Unfolded phone or small tablet: map on the left, list on the right, each with its own room.
+   Keep this query in step with SPLIT in the script. */
+#split-add{display:none}
+@media (min-width:701px) and (max-width:1100px) and (min-height:501px),(min-width:701px) and (max-width:1100px) and (pointer:fine){
+  #app{--pw:clamp(364px,44vw,420px);--left:calc(100% - var(--pw) - 24px)}
+  #map-wrap{right:var(--pw)}
+  #header{top:calc(12px + var(--safe-top));left:12px;width:var(--left);gap:10px;padding:11px 11px 11px 15px}
+  #header h1{line-height:20px}
+  #subtitle{margin-top:2px}
+  #rescue{top:calc(108px + var(--safe-top));left:12px;width:var(--left)}
+  #map-filters{top:calc(108px + var(--safe-top));left:12px}
+  #map-ctrl{left:12px;right:12px;bottom:calc(36px + var(--safe-bot));flex-wrap:wrap;gap:14px 12px}
+
+  #panel{top:0;right:0;bottom:0;width:var(--pw);box-shadow:-3px 0 0 var(--white);padding-top:var(--safe-top)}
+  #log-tools{grid-template-columns:minmax(0,1fr) auto}
+  #log-tools>.seg,#log-tools>.tool-row{grid-column:1/-1}
+  #split-add{display:flex;align-items:center;gap:8px;width:auto;margin:0 3px 0 0;padding:0 14px 4px}
+  .tool-row{gap:6px}
+  #loc-scroll{padding-bottom:calc(16px + var(--safe-bot))}
+  .field,.cat-btn,.seg button,.st-btn{min-height:44px}
+  .st-btn{margin:0 3px}
+  #spin{top:16px}
+
+  #drawer-overlay{display:block;position:fixed;inset:0;z-index:799;visibility:hidden;background:repeating-conic-gradient(rgba(8,19,80,.92) 0 25%,rgba(8,19,80,.45) 0 50%) 0 0/6px 6px}
+  #drawer{display:flex;flex-direction:column;position:fixed;inset:0;margin:auto;width:440px;height:fit-content;max-height:calc(100% - 30px);z-index:800;background:var(--blue-dark);box-shadow:var(--window);visibility:hidden}
+  .adding #drawer,.adding #drawer-overlay{visibility:visible}
+  #drawer-head{display:flex;align-items:center;justify-content:space-between;padding:8px 6px 0 18px;flex-shrink:0}
+  #drawer-body{min-height:0}
+  #drawer #add-section{border:none;padding:0 15px 20px}
+  #drawer #add-section h2{display:none}
+  #drawer #sugg{position:static;margin:12px 3px 0;max-height:34vh;max-height:34dvh}
+}
+@media (min-width:701px) and (max-width:860px){#header h1 br{display:inline}#map-filters,#rescue{top:calc(122px + var(--safe-top))}}
+/* Narrowest: the place count and the map credit take two lines */
+@media (min-width:701px) and (max-width:780px){#map-filters,#rescue{top:calc(144px + var(--safe-top))}#map-ctrl{bottom:calc(54px + var(--safe-bot))}}
 </style>
 </head>
 <body>
@@ -381,6 +416,7 @@ input[type=search]::-webkit-search-cancel-button{filter:brightness(0) invert(1)}
       <section id="log-panel" aria-label="Your places">
         <div id="log-tools">
           <input id="log-q" class="field" type="search" placeholder="Search your places" aria-label="Search your places" autocomplete="off"/>
+          <button id="split-add" class="add-btn"><i data-px="plus"></i>Add</button>
           <div class="seg" id="status-filter" role="group" aria-label="Show">
             <button data-f="all" aria-pressed="true">All</button>
             <button data-f="visited" aria-pressed="false">Visited</button>
@@ -516,6 +552,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const plural=(n,w)=>`${n} ${w}${n===1?'':'s'}`;
 const press=(btns,on)=>btns.forEach(b=>b.setAttribute('aria-pressed',String(on(b))));
 const PHONE=matchMedia('(max-width:700px),(max-height:500px) and (pointer:coarse)');
+const SPLIT=matchMedia('(min-width:701px) and (max-width:1100px) and (min-height:501px),(min-width:701px) and (max-width:1100px) and (pointer:fine)');
 const SIDEWAYS=matchMedia('(max-height:500px)');
 const CALM=matchMedia('(prefers-reduced-motion:reduce)');
 function readStore(key,fallback){try{return JSON.parse(localStorage.getItem(key))??fallback;}catch(e){return fallback;}}
@@ -977,6 +1014,7 @@ function clusterIcon(c){
 }
 const popupRoom=()=>PHONE.matches
   ?{maxWidth:Math.min(innerWidth-70,SIDEWAYS.matches?420:300),autoPanPaddingTopLeft:[16,SIDEWAYS.matches?92:120],autoPanPaddingBottomRight:[16,SIDEWAYS.matches?110:190]}
+  :SPLIT.matches?{maxWidth:Math.min(300,$('map').clientWidth-70),autoPanPaddingTopLeft:[16,$('header').offsetHeight+26],autoPanPaddingBottomRight:[16,40]}
   :{maxWidth:300,autoPanPaddingTopLeft:[20,110],autoPanPaddingBottomRight:[410,80]};
 function popupFor(id){
   const loc=find(id),el=document.createElement('div');
@@ -1034,7 +1072,7 @@ function showOnMap(id){
 }
 function fitPlaces(){
   const at=Object.values(markers).map(m=>m.getLatLng());
-  if(at.length)map.fitBounds(L.latLngBounds(at),PHONE.matches?{paddingTopLeft:[36,innerHeight>500?218:55],paddingBottomRight:[36,innerHeight>500?190:90],maxZoom:13,animate:false}:{paddingTopLeft:[40,190],paddingBottomRight:[430,60],maxZoom:13,animate:false});
+  if(at.length)map.fitBounds(L.latLngBounds(at),PHONE.matches?{paddingTopLeft:[36,innerHeight>500?218:55],paddingBottomRight:[36,innerHeight>500?190:90],maxZoom:13,animate:false}:SPLIT.matches?{paddingTopLeft:[36,200],paddingBottomRight:[36,160],maxZoom:13,animate:false}:{paddingTopLeft:[40,190],paddingBottomRight:[430,60],maxZoom:13,animate:false});
 }
 function flyToPref(name){
   const c=PCENTER[name];if(!c)return;
@@ -1380,11 +1418,11 @@ function switchTab(tab){
 function openDrawer(){$('toast').hidden=true;document.body.classList.add('adding');$('app').inert=true;inName.focus({preventScroll:true});}
 function closeDrawer(){
   if(!document.body.classList.contains('adding'))return;
-  document.body.classList.remove('adding');$('app').inert=false;hideSugg();$('tab-add').focus({preventScroll:true});
+  document.body.classList.remove('adding');$('app').inert=false;hideSugg();$(SPLIT.matches?'split-add':'tab-add').focus({preventScroll:true});
 }
 function placeForm(){
-  closeDrawer();
-  $(PHONE.matches?'drawer-body':'add-home').appendChild($('add-section'));
+  const home=$(PHONE.matches||SPLIT.matches?'drawer-body':'add-home');
+  if($('add-section').parentNode!==home){closeDrawer();home.appendChild($('add-section'));}
   map?.invalidateSize();
 }
 
@@ -1484,7 +1522,7 @@ $('btn-in').onclick=()=>map.zoomIn();
 $('btn-out').onclick=()=>map.zoomOut();
 $('tab-map').onclick=()=>switchTab('map');
 $('tab-log').onclick=()=>switchTab('log');
-$('tab-add').onclick=openDrawer;
+$('tab-add').onclick=$('split-add').onclick=openDrawer;
 $('drawer-close').onclick=$('drawer-overlay').onclick=closeDrawer;
 $('rescue-keep').onclick=()=>endRescue(true);
 $('rescue-drop').onclick=()=>endRescue(false);
@@ -1495,8 +1533,20 @@ async function syncAndTell(){
   toast(ok?`All ${plural(locs.length,'place')} synced`:!storageOk?'This device is out of storage. Keep this page open until it syncs.':n?`${plural(n,'change')} saved on this device. Will keep trying to upload.`:'Can’t reach your online list. Showing the copy on this device.');
 }
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeDrawer();});
-PHONE.addEventListener('change',placeForm);
-SIDEWAYS.addEventListener('change',()=>{for(const m of Object.values(markers))Object.assign(m.getPopup().options,popupRoom());setTimeout(()=>{if(map?._popup?.isOpen())map._popup.update();},400);});
+for(const q of [PHONE,SPLIT])q.addEventListener('change',placeForm);
+// Opening the phone or turning it changes how much map there is: keep an open popup in view,
+// or show all the places again if the map was never moved.
+let seenWidth=innerWidth,turning;
+addEventListener('resize',()=>{
+  if(innerWidth===seenWidth)return;
+  seenWidth=innerWidth;clearTimeout(turning);
+  turning=setTimeout(()=>{
+    map.invalidateSize({animate:false});
+    for(const m of Object.values(markers))if(m.getPopup())Object.assign(m.getPopup().options,popupRoom());
+    if(map._popup?.isOpen())map._popup.update();
+    else if(!mapTouched)fitPlaces();
+  },400);
+});
 addEventListener('online',sync);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')sync();});
 

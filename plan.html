@@ -401,6 +401,46 @@ input::-webkit-date-and-time-value{text-align:left}
   #sheet.pick #sheet-body{overflow-y:auto}
   #pick-list{flex:none;overflow:visible}
 }
+/* Unfolded phone or small tablet: map on the left, list on the right, each with its own room.
+   Keep this query in step with SPLIT in the script. */
+#split-add{display:none}
+@media (min-width:701px) and (max-width:1100px) and (min-height:501px),(min-width:701px) and (max-width:1100px) and (pointer:fine){
+  #app{--pw:clamp(364px,44vw,420px);--left:calc(100% - var(--pw) - 24px)}
+  #map-wrap{right:var(--pw)}
+  #header{top:calc(12px + var(--safe-top));left:12px;width:var(--left);gap:10px;padding:11px 11px 11px 15px}
+  #header h1{line-height:20px}
+  #subtitle{margin-top:2px}
+  #rescue{top:calc(108px + var(--safe-top));left:12px;width:var(--left)}
+  #map-filters{top:calc(108px + var(--safe-top));left:12px}
+  #map-ctrl{left:12px;right:12px;bottom:calc(36px + var(--safe-bot));flex-wrap:wrap;gap:14px 12px}
+
+  #panel{top:0;right:0;bottom:0;width:var(--pw);box-shadow:-3px 0 0 var(--white);padding-top:var(--safe-top)}
+  #log-tools{grid-template-columns:minmax(0,1fr) auto}
+  #log-tools>.seg,#log-tools>.tool-row{grid-column:1/-1}
+  #split-add{display:flex;align-items:center;gap:8px;width:auto;margin:0 3px 0 0;padding:0 14px 4px}
+  .tool-row{gap:6px}
+  #loc-scroll{padding-bottom:calc(16px + var(--safe-bot))}
+  .field,.cat-btn,.seg button,.st-btn{min-height:44px}
+  .st-btn{margin:0 3px}
+  #spin{top:16px}
+
+  #drawer-overlay{display:block;position:fixed;inset:0;z-index:799;visibility:hidden;background:repeating-conic-gradient(rgba(8,19,80,.92) 0 25%,rgba(8,19,80,.45) 0 50%) 0 0/6px 6px}
+  #drawer{display:flex;flex-direction:column;position:fixed;inset:0;margin:auto;width:440px;height:fit-content;max-height:calc(100% - 30px);z-index:800;background:var(--blue-dark);box-shadow:var(--window);visibility:hidden}
+  .adding #drawer,.adding #drawer-overlay{visibility:visible}
+  #drawer-head{display:flex;align-items:center;justify-content:space-between;padding:8px 6px 0 18px;flex-shrink:0}
+  #drawer-body{min-height:0}
+  #drawer #add-section{border:none;padding:0 15px 20px}
+  #drawer #add-section h2{display:none}
+  #drawer #sugg{position:static;margin:12px 3px 0;max-height:34vh;max-height:34dvh}
+}
+@media (min-width:701px) and (max-width:860px){#header h1 br{display:inline}#map-filters,#rescue{top:calc(122px + var(--safe-top))}}
+/* Narrowest: the place count and the map credit take two lines */
+@media (min-width:701px) and (max-width:780px){#map-filters,#rescue{top:calc(144px + var(--safe-top))}#map-ctrl{bottom:calc(54px + var(--safe-bot))}}
+@media (min-width:701px) and (max-width:1100px) and (min-height:501px),(min-width:701px) and (max-width:1100px) and (pointer:fine){
+  #header{max-width:none;min-width:0;padding-left:6px;padding-right:6px}
+  .home #header{padding-left:15px}
+  #main{padding-bottom:calc(20px + var(--safe-bot))}
+}
 </style>
 </head>
 <body>
@@ -712,12 +752,14 @@ function drawStops(){
       .on('click',()=>{openStop(s.id,true);}).addTo(stopLayer);
   }
 }
-const topPad=()=>PHONE.matches?$('header').getBoundingClientRect().bottom+58:150;
+// Map and day list side by side: same query as in fold.css.
+const SPLIT=matchMedia('(min-width:701px) and (max-width:1100px) and (min-height:501px),(min-width:701px) and (max-width:1100px) and (pointer:fine)');
+const topPad=()=>PHONE.matches||SPLIT.matches?$('header').getBoundingClientRect().bottom+58:150;
 function fit(){
   if(!map)return;
   const pts=trip?shownDays().flatMap(d=>trip.days[d]).filter(located).map(s=>[s.lat,s.lng]):[];
-  const side=PHONE.matches?30:440;
-  if(!pts.length)return map.fitBounds(JAPAN,PHONE.matches?{animate:false}:{paddingBottomRight:[400,0],animate:false});
+  const own=PHONE.matches||SPLIT.matches,side=own?30:440;
+  if(!pts.length)return map.fitBounds(JAPAN,own?{animate:false}:{paddingBottomRight:[400,0],animate:false});
   map.fitBounds(L.latLngBounds(pts),{paddingTopLeft:[36,topPad()],paddingBottomRight:[side,34],maxZoom:15,animate:false});
 }
 function openStop(id,scroll){
@@ -725,7 +767,7 @@ function openStop(id,scroll){
   const s=openId&&where(openId)?.s;
   if(s&&located(s)&&map.getSize().y){
     // Aim below the title window and left of the side panel, which both cover the map.
-    const z=Math.max(map.getZoom(),13),p=map.project([s.lat,s.lng],z).add(PHONE.matches?[0,-36]:[200,0]);
+    const z=Math.max(map.getZoom(),13),p=map.project([s.lat,s.lng],z).add(PHONE.matches||SPLIT.matches?[0,-36]:[200,0]);
     map.setView(map.unproject(p,z),z,{animate:!CALM.matches});
   }
   if(openId){const row=$('main').querySelector(`[data-stop="${openId}"]`),top=row.offsetTop-$('main').offsetTop-48;if(scroll||PHONE.matches)$('main').scrollTop=top;}
@@ -1318,7 +1360,13 @@ addEventListener('hashchange',()=>{if($('sheet').open)closeSheet();$('toast').hi
 addEventListener('storage',e=>{if([K_TRIPS,K_SYNC,K_SESSION].includes(e.key)){const t=readStore(K_TRIPS,[]);if(Array.isArray(t)){trips=t;meta=readMeta();takeSnap();edits++;$('toast').hidden=true;if($('sheet').open)closeSheet();route();}}});
 addEventListener('online',()=>{loadPlaces();sync();});
 document.addEventListener('visibilitychange',()=>{if(session())sync();}); // leaving: save now; returning: fetch changes
-PHONE.addEventListener('change',()=>{map.invalidateSize();fit();});
+// Opening the phone or turning it changes how much map there is.
+let seenWidth=innerWidth,turning;
+addEventListener('resize',()=>{
+  if(innerWidth===seenWidth)return;
+  seenWidth=innerWidth;clearTimeout(turning);
+  turning=setTimeout(()=>{map.invalidateSize({animate:false});fit();},400);
+});
 
 // ── Start ─────────────────────────────────────────────
 const JAPAN=L.latLngBounds([24.0,122.5],[46.0,146.5]);
