@@ -441,7 +441,40 @@ input::-webkit-date-and-time-value{text-align:left}
   .home #header{padding-left:15px}
   #main{padding-bottom:calc(20px + var(--safe-bot))}
 }
-</style>
+/* Side panel that slides away on an unfolded phone, and the quick slides between tabs. */
+#body{overflow:clip}
+#loc-scroll,#main{overflow-x:hidden}
+#side-toggle{display:none}
+@media (min-width:701px) and (max-width:1100px) and (min-height:501px),(min-width:701px) and (max-width:1100px) and (pointer:fine){
+  #panel{transition:transform .28s steps(7)}
+  #map-wrap{transition:right 0s .28s}
+  .side-off:not(.locked) #panel{transform:translateX(calc(100% + 3px));visibility:hidden;transition:transform .28s steps(7),visibility 0s .28s}
+  .side-off:not(.locked) #map-wrap{right:0;transition:none}
+  #side-toggle{display:flex;align-items:center;justify-content:center;gap:10px;position:absolute;z-index:590;right:calc(var(--pw) + 6px);bottom:calc(196px + var(--safe-bot));min-width:40px;height:64px;padding:0 8px;border:none;background:var(--blue-dark);box-shadow:var(--window);transition:right .28s steps(7)}
+  #side-toggle:hover{background:var(--blue)}
+  #side-toggle svg{width:18px;height:18px;transform:rotate(-90deg)}
+  #side-toggle span{display:none}
+  .side-off #side-toggle{right:6px;padding:0 14px}
+  .side-off #side-toggle svg{transform:rotate(90deg)}
+  .side-off #side-toggle span{display:inline}
+  .locked #side-toggle{display:none}
+}
+.still #panel,.still #map-wrap,.still #side-toggle{transition:none!important}
+/* Moving between the map page and the Trips page. The title and the tabs stay put. */
+@media (prefers-reduced-motion:no-preference){
+  @view-transition{navigation:auto}
+}
+#header{view-transition-name:title}
+#tab-bar{view-transition-name:tabs}
+::view-transition-group(*){animation-duration:.24s}
+::view-transition-old(root),::view-transition-new(root){animation:.24s steps(7) both;mix-blend-mode:normal}
+::view-transition-old(root){animation-name:page-out}
+::view-transition-new(root){animation-name:page-in}
+@keyframes page-out{to{transform:translateX(calc(-100%*var(--turn)))}}
+@keyframes page-in{from{transform:translateX(calc(100%*var(--turn)))}}
+@media (prefers-reduced-motion:reduce){#map-wrap{transition:none!important}}
+:root{--turn:1}</style>
+<link rel="expect" href="#ready" blocking="render"/>
 </head>
 <body>
 <div id="app" class="home">
@@ -460,6 +493,7 @@ input::-webkit-date-and-time-value{text-align:left}
         <button class="map-btn zoom" id="btn-out" aria-label="Zoom out"><i data-px="minus"></i></button>
       </div>
     </div>
+    <button id="side-toggle" aria-controls="panel"><i data-px="chev"></i><span>Plan</span></button>
     <div id="panel">
       <div id="days-row"><div id="days" role="group" aria-label="Show"></div>
         <button id="map-toggle" class="icon-btn" aria-pressed="true" aria-label="Show map"><i data-px="map"></i></button></div>
@@ -649,6 +683,7 @@ function change(fn,msg){
 }
 
 // ── Drawing ───────────────────────────────────────────
+let routed=false;
 function route(){
   const id=location.hash.slice(1),was=trip?.id;
   trip=locked()?null:trips.find(t=>t.id===id)||null;
@@ -659,6 +694,8 @@ function route(){
   }
   if(trip&&day!=='all')day=Math.min(day,trip.days.length-1);
   draw();fit();
+  if(routed&&was!==trip?.id)slideIn($('main'),trip?1:-1);
+  routed=true;
 }
 function draw(){
   $('app').classList.toggle('home',!trip);$('app').classList.toggle('locked',locked());
@@ -755,22 +792,29 @@ function drawStops(){
 // Map and day list side by side: same query as in fold.css.
 const SPLIT=matchMedia('(min-width:701px) and (max-width:1100px) and (min-height:501px),(min-width:701px) and (max-width:1100px) and (pointer:fine)');
 const topPad=()=>PHONE.matches||SPLIT.matches?$('header').getBoundingClientRect().bottom+58:150;
-function fit(){
+function fit(glide){
+  const animate=glide===true&&!CALM.matches;
   if(!map)return;
   const pts=trip?shownDays().flatMap(d=>trip.days[d]).filter(located).map(s=>[s.lat,s.lng]):[];
   const own=PHONE.matches||SPLIT.matches,side=own?30:440;
-  if(!pts.length)return map.fitBounds(JAPAN,own?{animate:false}:{paddingBottomRight:[400,0],animate:false});
-  map.fitBounds(L.latLngBounds(pts),{paddingTopLeft:[36,topPad()],paddingBottomRight:[side,34],maxZoom:15,animate:false});
+  if(!pts.length)return map.fitBounds(JAPAN,own?{animate}:{paddingBottomRight:[400,0],animate});
+  map.fitBounds(L.latLngBounds(pts),{paddingTopLeft:[36,topPad()],paddingBottomRight:[side,34],maxZoom:15,animate});
 }
 function openStop(id,scroll){
   openId=openId===id&&!scroll?null:id;draw();
+  if(openId)setSide(true);
+  aim();
+  if(openId){const row=$('main').querySelector(`[data-stop="${openId}"]`),top=row.offsetTop-$('main').offsetTop-48;if(scroll||PHONE.matches)$('main').scrollTop=top;}
+}
+// Move the map to the open stop.
+function aim(){
   const s=openId&&where(openId)?.s;
   if(s&&located(s)&&map.getSize().y){
     // Aim below the title window and left of the side panel, which both cover the map.
     const z=Math.max(map.getZoom(),13),p=map.project([s.lat,s.lng],z).add(PHONE.matches||SPLIT.matches?[0,-36]:[200,0]);
     map.setView(map.unproject(p,z),z,{animate:!CALM.matches});
   }
-  if(openId){const row=$('main').querySelector(`[data-stop="${openId}"]`),top=row.offsetTop-$('main').offsetTop-48;if(scroll||PHONE.matches)$('main').scrollTop=top;}
+  return !!s;
 }
 
 // ── Changing a plan ───────────────────────────────────
@@ -967,7 +1011,8 @@ async function loadPlaces(){
   }catch(e){console.warn('Places',e);placesFailed=true;}
   refillPicker();
 }
-
+// After the side panel has moved: the whole day when it is hidden, the open stop when it is back.
+function sideMoved(open){if(!(open&&openId&&aim()))fit(true);}
 
 // ── Login ─────────────────────────────────────────────
 // The key in this page only names the project. The database decides what the signed-in person may see.
@@ -1335,6 +1380,35 @@ function addBasemap(){
 }
 
 
+// ── Sliding panel and tabs ────────────────────────────
+const K_SIDE='jpn-side-'+(location.pathname.endsWith('plan.html')?'trips':'map');
+let sliding=false,slideEnd;
+// A short sideways step in the retro style. dir 1 comes from the right, -1 from the left.
+function slideIn(el,dir){
+  if(CALM.matches||!dir||!el.animate)return;
+  el.getAnimations().forEach(a=>a.cancel());
+  el.animate([{transform:`translateX(${dir*56}px)`,opacity:.2},{transform:'none',opacity:1}],{duration:200,easing:'steps(6)'});
+}
+const sideOpen=()=>!$('app').classList.contains('side-off');
+function markSide(open){
+  $('app').classList.toggle('side-off',!open);
+  const b=$('side-toggle'),what=b.textContent.trim().toLowerCase();
+  b.setAttribute('aria-expanded',String(open));b.setAttribute('aria-label',(open?'Hide ':'Show ')+what);
+}
+function setSide(open){
+  if(open===sideOpen())return;
+  markSide(open);
+  try{sessionStorage.setItem(K_SIDE,open?'open':'off');}catch{}
+  if(!SPLIT.matches)return;
+  // Keep the map still while the panel moves over it, then frame the places for the new size.
+  sliding=true;clearTimeout(slideEnd);
+  slideEnd=setTimeout(()=>{map.invalidateSize({pan:false});sliding=false;sideMoved(open);},380);
+}
+$('side-toggle').onclick=()=>setSide(!sideOpen());
+$('app').classList.add('still');
+try{markSide(sessionStorage.getItem(K_SIDE)!=='off');}catch{markSide(true);}
+setTimeout(()=>$('app').classList.remove('still'),300);
+
 // The base map asks for this whenever its style loads. Here the prefectures are plain land.
 let geo=null,shadeKey='';
 function refreshShading(){const src=vector?.getSource?.('prefs');if(src&&geo)src.setData(geo);}
@@ -1351,7 +1425,7 @@ $('btn-back').onclick=$('tab-trips').onclick=()=>{if(trip)location.hash='';};
 $('btn-edit').onclick=()=>tripForm(trip);
 $('sync').onclick=()=>accountSheet();
 $('tab-add').onclick=()=>locked()?($('lg-email')||$('lg-pass')).focus():trip?addSheet(day==='all'?0:day):tripForm();
-$('days').onclick=e=>{const b=e.target.closest('button');if(!b)return;day=b.dataset.day==='all'?'all':+b.dataset.day;openId=null;draw();$('main').scrollTop=0;fit();};
+$('days').onclick=e=>{const b=e.target.closest('button');if(!b)return;const at=v=>v==='all'?999:+v,from=at(day);day=b.dataset.day==='all'?'all':+b.dataset.day;openId=null;draw();$('main').scrollTop=0;fit();slideIn($('main'),Math.sign(at(day)-from));};
 $('map-toggle').onclick=()=>{const off=$('app').classList.toggle('nomap');$('map-toggle').setAttribute('aria-pressed',String(!off));};
 $('btn-in').onclick=()=>map.zoomIn();
 $('btn-out').onclick=()=>map.zoomOut();
@@ -1377,7 +1451,7 @@ map.on('zoomstart',()=>map.getPane('names').classList.add('off'));
 addBasemap();
 map.attributionControl.setPrefix(false);
 stopLayer=L.layerGroup().addTo(map);
-new ResizeObserver(()=>map.invalidateSize()).observe($('map'));
+new ResizeObserver(()=>map.invalidateSize({pan:!sliding})).observe($('map'));
 (async()=>{
   const linkError=readEmailLink(),got=loadPlaces();
   if(trips===null){await got;trips=typeof SAMPLE==='function'?SAMPLE():[];}
@@ -1388,5 +1462,6 @@ new ResizeObserver(()=>map.invalidateSize()).observe($('map'));
 loadLand();
 
 </script>
+<i id="ready" hidden></i>
 </body>
 </html>

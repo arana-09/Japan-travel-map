@@ -352,7 +352,45 @@ input[type=search]::-webkit-search-cancel-button{filter:brightness(0) invert(1)}
 @media (min-width:701px) and (max-width:860px){#header h1 br{display:inline}#map-filters,#rescue{top:calc(122px + var(--safe-top))}}
 /* Narrowest: the place count and the map credit take two lines */
 @media (min-width:701px) and (max-width:780px){#map-filters,#rescue{top:calc(144px + var(--safe-top))}#map-ctrl{bottom:calc(54px + var(--safe-bot))}}
+/* Side panel that slides away on an unfolded phone, and the quick slides between tabs. */
+#body{overflow:clip}
+#loc-scroll,#main{overflow-x:hidden}
+#side-toggle{display:none}
+@media (min-width:701px) and (max-width:1100px) and (min-height:501px),(min-width:701px) and (max-width:1100px) and (pointer:fine){
+  #panel{transition:transform .28s steps(7)}
+  #map-wrap{transition:right 0s .28s}
+  .side-off:not(.locked) #panel{transform:translateX(calc(100% + 3px));visibility:hidden;transition:transform .28s steps(7),visibility 0s .28s}
+  .side-off:not(.locked) #map-wrap{right:0;transition:none}
+  #side-toggle{display:flex;align-items:center;justify-content:center;gap:10px;position:absolute;z-index:590;right:calc(var(--pw) + 6px);bottom:calc(196px + var(--safe-bot));min-width:40px;height:64px;padding:0 8px;border:none;background:var(--blue-dark);box-shadow:var(--window);transition:right .28s steps(7)}
+  #side-toggle:hover{background:var(--blue)}
+  #side-toggle svg{width:18px;height:18px;transform:rotate(-90deg)}
+  #side-toggle span{display:none}
+  .side-off #side-toggle{right:6px;padding:0 14px}
+  .side-off #side-toggle svg{transform:rotate(90deg)}
+  .side-off #side-toggle span{display:inline}
+  .locked #side-toggle{display:none}
+}
+.still #panel,.still #map-wrap,.still #side-toggle{transition:none!important}
+/* Moving between the map page and the Trips page. The title and the tabs stay put. */
+@media (prefers-reduced-motion:no-preference){
+  @view-transition{navigation:auto}
+}
+#header{view-transition-name:title}
+#tab-bar{view-transition-name:tabs}
+::view-transition-group(*){animation-duration:.24s}
+::view-transition-old(root),::view-transition-new(root){animation:.24s steps(7) both;mix-blend-mode:normal}
+::view-transition-old(root){animation-name:page-out}
+::view-transition-new(root){animation-name:page-in}
+@keyframes page-out{to{transform:translateX(calc(-100%*var(--turn)))}}
+@keyframes page-in{from{transform:translateX(calc(100%*var(--turn)))}}
+@media (prefers-reduced-motion:reduce){#map-wrap{transition:none!important}}
+:root{--turn:-1}
+@media (max-width:700px),(max-height:500px) and (pointer:coarse){
+  #panel{transform:translateX(100%);transition:transform .24s steps(7),visibility 0s .24s}
+  .on-log #panel{transform:none;transition:transform .24s steps(7)}
+}
 </style>
+<link rel="expect" href="#ready" blocking="render"/>
 </head>
 <body>
 <div id="app">
@@ -385,6 +423,7 @@ input[type=search]::-webkit-search-cancel-button{filter:brightness(0) invert(1)}
       </div>
     </div>
 
+    <button id="side-toggle" aria-controls="panel"><i data-px="chev"></i><span>List</span></button>
     <div id="panel">
       <div id="add-home">
         <section id="add-section">
@@ -1070,9 +1109,9 @@ function showOnMap(id){
   map.once('moveend',open);
   map.flyTo(at,Math.max(map.getZoom(),14),{animate:!CALM.matches,duration:.7});
 }
-function fitPlaces(){
+function fitPlaces(glide){
   const at=Object.values(markers).map(m=>m.getLatLng());
-  if(at.length)map.fitBounds(L.latLngBounds(at),PHONE.matches?{paddingTopLeft:[36,innerHeight>500?218:55],paddingBottomRight:[36,innerHeight>500?190:90],maxZoom:13,animate:false}:SPLIT.matches?{paddingTopLeft:[36,200],paddingBottomRight:[36,160],maxZoom:13,animate:false}:{paddingTopLeft:[40,190],paddingBottomRight:[430,60],maxZoom:13,animate:false});
+  if(at.length)map.fitBounds(L.latLngBounds(at),PHONE.matches?{paddingTopLeft:[36,innerHeight>500?218:55],paddingBottomRight:[36,innerHeight>500?190:90],maxZoom:13,animate:false}:SPLIT.matches?{paddingTopLeft:[36,200],paddingBottomRight:[36,160],maxZoom:13,animate:glide===true&&!CALM.matches}:{paddingTopLeft:[40,190],paddingBottomRight:[430,60],maxZoom:13,animate:false});
 }
 function flyToPref(name){
   const c=PCENTER[name];if(!c)return;
@@ -1412,6 +1451,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)loadTrips(
 
 // ── Phone tabs and drawer ─────────────────────────────
 function switchTab(tab){
+  if(tab==='log')setSide(true);
   $('app').classList.toggle('on-log',tab==='log');
   press([$('tab-map'),$('tab-log')],b=>b.id==='tab-'+tab);
 }
@@ -1509,7 +1549,7 @@ Object.entries(CAT).forEach(([k,c])=>$('cat-filter').add(new Option(c.label,k)))
 $('cat-picker').innerHTML=Object.entries(CAT).map(([k,c],i)=>`<button type="button" class="cat-btn" data-cat="${k}" aria-pressed="${!i}">${px(k)}${c.label}</button>`).join('');
 for(const id of ['cat-picker','type-picker'])$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(b)press($(id).querySelectorAll('button'),x=>x===b);});
 $('add-btn').onclick=addPlace;
-$('status-filter').addEventListener('click',e=>{const b=e.target.closest('button');if(b){statusF=b.dataset.f;applyFilters();}});
+$('status-filter').addEventListener('click',e=>{const b=e.target.closest('button');if(b){const all=['all','visited','wishlist'],from=all.indexOf(statusF);statusF=b.dataset.f;applyFilters();slideIn($('loc-list'),Math.sign(all.indexOf(statusF)-from));}});
 $('cat-filter').onchange=e=>{catF=e.target.value;applyFilters();};
 $('log-q').addEventListener('input',e=>{query=e.target.value.trim();applyFilters();});
 $('sort-by').onchange=e=>{sortKey=e.target.value;drawList();$('loc-scroll').scrollTop=0;};
@@ -1550,6 +1590,40 @@ addEventListener('resize',()=>{
 addEventListener('online',sync);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')sync();});
 
+// ── Sliding panel and tabs ────────────────────────────
+const K_SIDE='jpn-side-'+(location.pathname.endsWith('plan.html')?'trips':'map');
+let sliding=false,slideEnd;
+// A short sideways step in the retro style. dir 1 comes from the right, -1 from the left.
+function slideIn(el,dir){
+  if(CALM.matches||!dir||!el.animate)return;
+  el.getAnimations().forEach(a=>a.cancel());
+  el.animate([{transform:`translateX(${dir*56}px)`,opacity:.2},{transform:'none',opacity:1}],{duration:200,easing:'steps(6)'});
+}
+const sideOpen=()=>!$('app').classList.contains('side-off');
+function markSide(open){
+  $('app').classList.toggle('side-off',!open);
+  const b=$('side-toggle'),what=b.textContent.trim().toLowerCase();
+  b.setAttribute('aria-expanded',String(open));b.setAttribute('aria-label',(open?'Hide ':'Show ')+what);
+}
+function setSide(open){
+  if(open===sideOpen())return;
+  markSide(open);
+  try{sessionStorage.setItem(K_SIDE,open?'open':'off');}catch{}
+  if(!SPLIT.matches)return;
+  // Keep the map still while the panel moves over it, then frame the places for the new size.
+  sliding=true;clearTimeout(slideEnd);
+  slideEnd=setTimeout(()=>{map.invalidateSize({pan:false});sliding=false;sideMoved(open);},380);
+}
+$('side-toggle').onclick=()=>setSide(!sideOpen());
+$('app').classList.add('still');
+try{markSide(sessionStorage.getItem(K_SIDE)!=='off');}catch{markSide(true);}
+setTimeout(()=>$('app').classList.remove('still'),300);
+
+function sideMoved(){
+  if(map._popup?.isOpen())map._popup.update();
+  else if(!mapTouched)fitPlaces(true);
+}
+
 // ── Start ─────────────────────────────────────────────
 const JAPAN=L.latLngBounds([24.0,122.5],[46.0,146.5]);
 map=L.map('map',{zoomControl:false,zoomSnap:.5,minZoom:4,maxZoom:18,maxBounds:JAPAN.pad(.5),maxBoundsViscosity:1});
@@ -1563,11 +1637,12 @@ map.attributionControl.setPrefix(false);
 pins=(L.markerClusterGroup?L.markerClusterGroup({iconCreateFunction:clusterIcon,maxClusterRadius:64,disableClusteringAtZoom:17,showCoverageOnHover:false,animate:!CALM.matches}):L.layerGroup()).addTo(map);
 $('map').addEventListener('pointerdown',()=>{mapTouched=true;});
 $('overview').open=!PHONE.matches&&innerHeight>=1000;
-new ResizeObserver(()=>map.invalidateSize()).observe($('map'));
+new ResizeObserver(()=>map.invalidateSize({pan:!sliding})).observe($('map'));
 placeForm();refresh();showRescue();fitPlaces();
 map.on('popupopen popupclose',e=>$('app').classList.toggle('has-popup',e.type==='popupopen'));
 loadShading();sync();loadTrips();
 if(location.hash==='#log')switchTab('log');
 </script>
+<i id="ready" hidden></i>
 </body>
 </html>
